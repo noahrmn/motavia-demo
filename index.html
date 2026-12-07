@@ -1,111 +1,412 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Motavia · Le dossier de vie de votre moto</title>
-<meta name="description" content="Motavia relie le motard et son garage moto : rendez-vous, devis, facture et historique d'entretien prouvé dans un même dossier.">
+<meta name="description" content="Motavia relie le motard et son garage moto : rendez-vous, devis validés, facture et historique d'entretien prouvé dans un même dossier.">
 <meta name="robots" content="index,follow">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-:root { --bg:#F3F1EC; --surface:#FFFFFF; --ink:#15181C; --muted:#5C626B; --line:#E2DED5; --accent:#FF9F1C; --accent-ink:#8A4F00; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#15181C; --surface:#1F2328; --ink:#F5F3EE; --muted:#9AA0A8; --line:#2F353C; --accent-ink:#FFB74D; } }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font-family:"Manrope", system-ui, sans-serif; font-size:16px; line-height:1.55;
-  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
-h1,h2,h3 { margin:0; text-wrap:balance; letter-spacing:-.02em; }
-h1 { font-size:clamp(2rem, 5vw, 3.4rem); font-weight:800; line-height:1.08; }
-h2 { font-size:clamp(1.5rem, 3vw, 2.1rem); font-weight:800; }
-h3 { font-size:1.1rem; font-weight:700; }
-p { margin:0; color:var(--muted); }
-a { color:var(--accent-ink); }
-.wrap { max-width:1080px; margin:0 auto; padding:0 0 40px; }
-section { padding:64px 0; }
-.eyebrow { font-size:.76rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-ink); }
-.hero { padding:72px 0 56px; display:grid; gap:20px; }
-.hero p { font-size:1.15rem; max-width:44ch; }
-.cta { display:inline-flex; align-items:center; gap:10px; background:var(--accent); color:#15181C; font-weight:800; text-decoration:none; padding:14px 22px; border-radius:12px; width:fit-content; }
-.cta:hover { filter:brightness(.95); }
-.note { font-size:.9rem; color:var(--muted); }
-.steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:28px; }
-.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:22px; min-width:0; }
-.num { display:inline-grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--accent); color:#15181C; font-weight:800; margin-bottom:12px; }
-.two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:28px; }
-ul { margin:12px 0 0; padding-left:18px; color:var(--muted); }
-li { margin:6px 0; }
-.price { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:16px; align-items:stretch; margin-top:28px; }
-.big { font-size:clamp(1.9rem, 6vw, 2.6rem); line-height:1.15; overflow-wrap:anywhere; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
-.foot { border-top:1px solid var(--line); padding:28px 0 8px; font-size:.9rem; color:var(--muted); display:flex; gap:16px; flex-wrap:wrap; justify-content:space-between; }
-@media (max-width:820px) { .steps, .two, .price { grid-template-columns:minmax(0,1fr); } section { padding:48px 0; } }
-</style></head><body>
-<header class="mv-top"><div class="mv-top-in">
-<a class="mv-brand" href="index.html"><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#2A2F36"/><path d="M8 27V10l10 11L28 10v17" fill="none" stroke="#FF9F1C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="27" r="2.4" fill="#FF9F1C"/></svg>Motavia</a>
-<nav class="mv-nav" aria-label="Navigation">
-<a href="index.html" aria-current="page">Accueil</a><a href="garage/index.html">Garage</a><a href="motard/index.html">Motard</a><a href="calculateur/index.html">Calculateur</a>
-</nav></div></header>
-<div class="mv-demo">Démo, données fictives <span>· le prototype n'est pas un produit fini</span></div>
+/* ---------- Accueil ---------- */
+.hero { position: relative; min-height: calc(100vh - 92px); display: grid; align-items: center; padding: var(--mv-s8) 0 var(--mv-s9); overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: var(--mv-s7); align-items: center; }
+.hero h1 { font-size: var(--mv-fs-hero); margin-top: var(--mv-s4); }
+.hero h1 span { background: linear-gradient(120deg, #FFFFFF 10%, #FFB547 60%, #FF9F1C 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-sub { font-size: var(--mv-fs-lg); max-width: 36ch; margin-top: var(--mv-s5); }
+.hero-cta { display: flex; flex-wrap: wrap; gap: var(--mv-s3); margin-top: var(--mv-s6); }
+.hero-note { margin-top: var(--mv-s5); font-size: var(--mv-fs-sm); color: var(--mv-ink-3); }
 
-<main class="wrap">
-<section class="hero" style="padding-bottom:24px">
-  <p class="eyebrow">Pour les garages moto et leurs clients</p>
-  <h1>Le dossier de vie de votre moto, partagé entre le motard et son garage.</h1>
-  <p>Rendez-vous, devis validés par le client, suivi de l'atelier et historique d'entretien prouvé : tout reste à jour, sans ressaisie ni papier perdu.</p>
-  <div><a class="cta" href="mailto:ramonnoah60@gmail.com?subject=Demande%20de%20d%C3%A9mo%20Motavia">Demander une démo</a></div>
-  <p class="note">Motavia est un projet en cours de développement. Les prototypes présentés utilisent des données fictives.</p>
-</section>
+.stage { position: relative; height: 560px; }
+.stage::before { content: ""; position: absolute; left: 50%; top: 50%; width: 120%; aspect-ratio: 1; transform: translate(-50%,-50%); background: var(--mv-glow); pointer-events: none; animation: glow 6s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: .7; transform: translate(-50%,-50%) scale(.96); } to { opacity: 1; transform: translate(-50%,-50%) scale(1.04); } }
+.mock { position: absolute; transform-style: preserve-3d; will-change: transform; }
+.mock-tab { left: 0; top: 40px; width: 78%; transform: perspective(1400px) rotateY(-14deg) rotateX(6deg); }
+.mock-phone { right: 2%; bottom: 0; width: 30%; transform: perspective(1400px) rotateY(-10deg) rotateX(4deg) translateZ(40px); }
+.device { position: relative; background: #0E1013; border-radius: 26px; padding: 10px; box-shadow: var(--mv-shadow-3); }
+.device-tab { border-radius: 22px; padding: 12px; }
+.device-phone { border-radius: 40px; padding: 12px; }
+.screen { position: relative; border-radius: 14px; overflow: hidden; background: var(--mv-bg-0); }
+.device-phone .screen { border-radius: 30px; }
+.screen-fit { position: relative; overflow: hidden; }
+.screen-fit iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--mv-bg-0); }
+.cam { position: absolute; left: 50%; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #1d2026; transform: translateX(-50%); }
+@media (max-width: 980px) { .hero-grid { grid-template-columns: minmax(0,1fr); } .stage { height: 460px; } .hero { min-height: auto; padding-top: var(--mv-s7); } }
+@media (max-width: 560px) { .stage { height: 340px; } .mock-tab { width: 92%; top: 30px; } .mock-phone { width: 40%; } }
 
-<section style="padding-top:8px">
-  <p class="eyebrow">Comment ça marche</p>
-  <h2 style="margin-top:8px">Trois étapes, sans rien installer chez vous.</h2>
-  <div class="steps">
-    <div class="card"><span class="num">1</span><h3>Le garage invite ses clients</h3><p>Un lien ou un QR code en atelier. Le motard crée son dossier moto en quelques minutes.</p></div>
-    <div class="card"><span class="num">2</span><h3>Le motard autorise son garage</h3><p>Il choisit qui accède à son dossier, et peut retirer cet accès à tout moment.</p></div>
-    <div class="card"><span class="num">3</span><h3>Chaque intervention s'ajoute</h3><p>Devis validé, facture émise, entretien enregistré : l'historique se complète seul, avec son niveau de preuve.</p></div>
-  </div>
-</section>
+/* Bande de chiffres */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--mv-s5); padding: var(--mv-s7) 0; border-top: 1px solid var(--mv-line); border-bottom: 1px solid var(--mv-line); }
+.stat .n { font-family: var(--mv-display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.8rem); letter-spacing: -.04em; color: var(--mv-ink); font-variant-numeric: tabular-nums; }
+.stat .n em { font-style: normal; color: var(--mv-accent); }
+.stat p { margin-top: var(--mv-s2); font-size: var(--mv-fs-sm); }
+@media (max-width: 680px) { .stats { grid-template-columns: minmax(0,1fr); } }
 
-<section style="padding-top:8px">
-  <p class="eyebrow">Ce que cela apporte</p>
-  <h2 style="margin-top:8px">Un atelier plus serein, des motards mieux suivis.</h2>
-  <div class="two">
-    <div class="card"><h3>Pour le garage</h3><ul>
-      <li>Agenda et prise de rendez-vous en ligne</li>
-      <li>Devis et factures en quelques secondes</li>
-      <li>Suivi des interventions, photos incluses</li>
-      <li>Rappels d'entretien pour faire revenir les clients</li></ul></div>
-    <div class="card"><h3>Pour le motard</h3><ul>
-      <li>Un historique complet, classé par date</li>
-      <li>Une preuve claire pour chaque entretien</li>
-      <li>Des rappels avant chaque échéance</li>
-      <li>Un rapport prêt à présenter lors d'une revente</li></ul></div>
-  </div>
-</section>
+/* Titres de section */
+.sec-head { max-width: 760px; margin-bottom: var(--mv-s7); }
+.sec-head h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin-top: var(--mv-s3); }
+.sec-head p { margin-top: var(--mv-s4); font-size: var(--mv-fs-lg); }
 
-<section style="padding-top:8px">
-  <p class="eyebrow">Tarif fondateur</p>
-  <div class="price" style="margin-top:14px">
-    <div class="card">
-      <p>Pour les premiers garages partenaires</p>
-      <p class="big" style="color:var(--ink);margin-top:8px">à partir de 49 €<span style="font-size:1rem;font-weight:600;white-space:nowrap"> / mois</span></p>
-      <p style="margin-top:10px">Sans engagement pendant l'essai de 30 jours. Le prix définitif est précisé avant tout abonnement.</p>
+/* Comment ça marche + route */
+.route-wrap { position: relative; }
+.route { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.route-bg { stroke: var(--mv-line); }
+.route-fg { stroke: url(#routeGrad); stroke-linecap: round; }
+.steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--mv-s5); position: relative; }
+.step { padding: var(--mv-s5); }
+.step .ill { height: 120px; display: flex; align-items: center; justify-content: flex-start; margin-bottom: var(--mv-s4); }
+.step .idx { font-family: var(--mv-display); font-weight: 800; font-size: var(--mv-fs-sm); color: var(--mv-accent); letter-spacing: .06em; }
+.step h3 { font-size: 1.35rem; margin-top: var(--mv-s2); }
+.step p { margin-top: var(--mv-s3); }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0,1fr); } .route { display: none; } }
+
+/* Sections alternées image / texte */
+.split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: var(--mv-s8); align-items: center; }
+.split + .split { margin-top: var(--mv-s9); }
+.split.rev .split-media { order: 2; }
+.split h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin-top: var(--mv-s3); }
+.split p { margin-top: var(--mv-s4); font-size: var(--mv-fs-lg); }
+.checks { list-style: none; padding: 0; margin: var(--mv-s5) 0 0; display: grid; gap: var(--mv-s3); }
+.checks li { display: flex; gap: 12px; align-items: flex-start; color: var(--mv-ink-2); }
+.checks svg { flex: none; margin-top: 3px; color: var(--mv-accent); }
+.split-media { position: relative; }
+.split-media .card-screen { border-radius: var(--mv-r-lg); background: var(--mv-bg-2); border: 1px solid var(--mv-line); padding: var(--mv-s5); box-shadow: var(--mv-shadow-2); transition: transform .5s var(--mv-ease); }
+.split-media:hover .card-screen { transform: translateY(-6px) rotate(-.4deg); }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0,1fr); gap: var(--mv-s6); } .split.rev .split-media { order: 0; } .split + .split { margin-top: var(--mv-s8); } }
+
+/* Calculateur */
+.calc-frame { border-radius: var(--mv-r-lg); overflow: hidden; border: 1px solid var(--mv-line); box-shadow: var(--mv-shadow-3); background: var(--mv-bg-0); }
+.calc-frame iframe { display: block; width: 100%; height: 820px; border: 0; }
+@media (max-width: 560px) { .calc-frame iframe { height: 1040px; } }
+
+/* Tarif */
+.price-card { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: var(--mv-s6); align-items: center; padding: var(--mv-s7); border-radius: var(--mv-r-lg); background: radial-gradient(120% 120% at 0% 0%, rgba(255,159,28,.16), transparent 60%), var(--mv-bg-2); border: 1px solid #3A3328; box-shadow: var(--mv-shadow-2); }
+.price-card .big { font-family: var(--mv-display); font-weight: 800; font-size: clamp(2.6rem, 6vw, 4.2rem); letter-spacing: -.04em; line-height: 1; margin-top: var(--mv-s3); }
+.price-card .big small { font-size: var(--mv-fs-md); font-weight: 600; color: var(--mv-ink-2); letter-spacing: 0; white-space: nowrap; }
+.price-card ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--mv-s3); }
+.price-card li { display: flex; gap: 10px; color: var(--mv-ink-2); }
+.price-card li svg { color: var(--mv-accent); flex: none; margin-top: 4px; }
+@media (max-width: 860px) { .price-card { grid-template-columns: minmax(0,1fr); padding: var(--mv-s5); } }
+
+/* FAQ */
+.faq { max-width: 860px; margin: 0 auto; display: grid; gap: var(--mv-s3); }
+.faq details { background: var(--mv-bg-2); border: 1px solid var(--mv-line); border-radius: var(--mv-r-md); padding: 0 var(--mv-s5); transition: border-color .3s var(--mv-ease), background .3s var(--mv-ease); }
+.faq details[open] { border-color: #3A4048; background: var(--mv-bg-3); }
+.faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--mv-s4); padding: var(--mv-s5) 0; font-family: var(--mv-display); font-weight: 700; font-size: 1.08rem; letter-spacing: -.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .plus { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--mv-bg-0); color: var(--mv-accent); transition: transform .35s var(--mv-ease); }
+.faq details[open] summary .plus { transform: rotate(45deg); }
+.faq .answer { padding: 0 0 var(--mv-s5); color: var(--mv-ink-2); }
+
+/* Appel final */
+.final { text-align: center; padding: var(--mv-s9) 0; position: relative; overflow: hidden; }
+.final::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(900px, 120%); aspect-ratio: 1.6; transform: translate(-50%,-50%); background: var(--mv-glow); opacity: .8; pointer-events: none; }
+.final h2 { font-size: clamp(2.2rem, 5.6vw, 4rem); position: relative; }
+.final p { margin: var(--mv-s4) auto 0; max-width: 52ch; font-size: var(--mv-fs-lg); position: relative; }
+.final .hero-cta { justify-content: center; position: relative; }
+
+/* Pied de page */
+.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--mv-s6); width: 100%; max-width: 1200px; margin: 0 auto; }
+.foot-grid h4 { margin: 0 0 var(--mv-s3); font-family: var(--mv-display); font-size: var(--mv-fs-sm); color: var(--mv-ink); letter-spacing: .02em; }
+.foot-grid a { display: block; text-decoration: none; padding: 4px 0; color: var(--mv-ink-2); }
+.foot-grid a:hover { color: var(--mv-ink); }
+.foot-bottom { max-width: 1200px; margin: var(--mv-s6) auto 0; padding-top: var(--mv-s5); border-top: 1px solid var(--mv-line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--mv-s3); font-size: var(--mv-fs-xs); color: var(--mv-ink-3); }
+@media (max-width: 680px) { .foot-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .foot-grid > div:first-child { grid-column: 1 / -1; } }
+
+/* Apparition décalée des éléments d'une grille */
+.grid-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--mv-s5); }
+@media (max-width: 860px) { .grid-3 { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head><body>
+
+<header class="mv-top" id="top"><div class="mv-wrap mv-top-in" style="padding-left:20px;padding-right:20px">
+  <a class="mv-brand" href="index.html"><img src="assets/logo.svg" alt="" width="32" height="32">Motavia</a>
+  <nav class="mv-nav" aria-label="Navigation">
+    <a href="garage/index.html">Garage</a>
+    <a href="motard/index.html">Motard</a>
+    <a href="calculateur/index.html">Calculateur</a>
+    <a href="#tarif">Tarif</a>
+    <a href="#faq">FAQ</a>
+    <a class="mv-btn mv-btn-primary mv-keep" href="mailto:ramonnoah60@gmail.com?subject=Demande%20de%20d%C3%A9mo%20Motavia" style="min-height:38px;padding:8px 16px;font-size:.88rem;margin-left:8px">Demander une démo</a>
+  </nav>
+</div></header>
+<div class="mv-demo"><b>Démo</b> · données fictives · le projet est en cours de développement</div>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="mv-wrap hero-grid" style="padding:0 20px">
+    <div class="reveal">
+      <p class="mv-eyebrow">Pour les garages moto et leurs clients</p>
+      <h1>Le dossier de vie de votre moto, <span>partagé avec votre garage.</span></h1>
+      <p class="hero-sub">Rendez-vous, devis validés par le client, facture et historique d'entretien prouvé. Tout reste à jour, sans ressaisie ni papier perdu.</p>
+      <div class="hero-cta">
+        <a class="mv-btn mv-btn-primary" href="garage/index.html">Voir la démo garage <svg class="mv-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="mv-btn mv-btn-ghost" href="mailto:ramonnoah60@gmail.com?subject=Demande%20de%20d%C3%A9mo%20Motavia">Demander une démo</a>
+      </div>
+      <p class="hero-note">Démo sur tablette ou ordinateur, sans compte. Données fictives.</p>
     </div>
-    <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:12px">
-      <h3>Voir l'outil en situation</h3>
-      <p>Essayez le prototype garage, le prototype motard ou le calculateur de rentabilité.</p>
-      <div class="row-links" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px">
-        <a href="garage/index.html">Prototype garage</a><a href="motard/index.html">Prototype motard</a><a href="calculateur/index.html">Calculateur</a>
+
+    <div class="stage" aria-hidden="true" id="stage">
+      <div class="mock mock-tab" data-speed="0.06">
+        <div class="device device-tab"><div class="cam"></div>
+          <div class="screen screen-fit" data-fit data-w="1024" data-h="700" style="aspect-ratio:1024/700"><iframe src="garage/index.html" title="" width="1024" height="700" loading="lazy" tabindex="-1" data-w="1024" data-h="700"></iframe></div>
+        </div>
+      </div>
+      <div class="mock mock-phone" data-speed="-0.04">
+        <div class="device device-phone">
+          <div class="screen screen-fit" data-fit data-w="390" data-h="780" style="aspect-ratio:390/780"><iframe src="motard/index.html" title="" width="390" height="780" loading="lazy" tabindex="-1" data-w="390" data-h="780"></iframe></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section style="padding-top:8px;padding-bottom:32px">
-  <div class="card" style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between">
-    <div><h2 style="font-size:1.5rem">Intéressé ? Parlons-en.</h2><p style="margin-top:6px">Une démo de 20 minutes, en visio ou sur place.</p></div>
-    <a class="cta" href="mailto:ramonnoah60@gmail.com?subject=Demande%20de%20d%C3%A9mo%20Motavia">Demander une démo</a>
+<!-- CHIFFRES -->
+<div class="mv-wrap" style="padding:0 20px">
+  <div class="stats">
+    <div class="stat reveal"><div class="n"><span data-count="46">0</span></div><p>garages recensés entre Béziers, Narbonne et Montpellier</p></div>
+    <div class="stat reveal" style="--d:120ms"><div class="n"><span data-count="30">0</span><em>j</em></div><p>d'essai, sans engagement</p></div>
+    <div class="stat reveal" style="--d:240ms"><div class="n"><span data-count="3">0</span></div><p>étapes pour un dossier moto complet</p></div>
+  </div>
+</div>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="mv-section" id="fonctionnement">
+  <div class="mv-wrap" style="padding:0 20px">
+    <div class="sec-head reveal">
+      <p class="mv-eyebrow">Comment ça marche</p>
+      <h2>Trois étapes, sans rien installer au comptoir.</h2>
+    </div>
+    <div class="route-wrap">
+      <svg class="route" viewBox="0 0 2 1000" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="routeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9F1C"/><stop offset="1" stop-color="#E8850A"/></linearGradient></defs>
+        <line class="route-bg" x1="1" y1="0" x2="1" y2="1000" stroke-width="2" stroke-dasharray="6 8"/>
+        <line id="routeFg" class="route-fg" x1="1" y1="0" x2="1" y2="1000" stroke-width="2" stroke-dasharray="1000" stroke-dashoffset="1000"/>
+      </svg>
+      <div class="steps">
+        <article class="step mv-card reveal">
+          <div class="ill"><svg width="92" height="92" viewBox="0 0 92 92" fill="none" stroke="#FF9F1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="18" width="64" height="58" rx="10" stroke="#3A4048"/><path d="M14 34h64M34 12v12M58 12v12"/><path d="M30 52l8 8 16-16"/></svg></div>
+          <span class="idx">01</span>
+          <h3>Le garage invite ses clients</h3>
+          <p>Un lien ou un QR code en atelier. Le motard crée son dossier moto en quelques minutes.</p>
+        </article>
+        <article class="step mv-card reveal" style="--d:120ms">
+          <div class="ill"><svg width="92" height="92" viewBox="0 0 92 92" fill="none" stroke="#FF9F1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="28" y="10" width="36" height="72" rx="8" stroke="#3A4048"/><circle cx="46" cy="72" r="2.5"/><path d="M36 30l6 6 12-12"/><path d="M36 48h20M36 56h14"/></svg></div>
+          <span class="idx">02</span>
+          <h3>Le motard autorise son garage</h3>
+          <p>Il choisit qui accède à son dossier, et peut retirer cet accès à tout moment. Les données restent les siennes.</p>
+        </article>
+        <article class="step mv-card reveal" style="--d:240ms">
+          <div class="ill"><svg width="92" height="92" viewBox="0 0 92 92" fill="none" stroke="#FF9F1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 70V40M38 70V28M56 70V46M74 70V18" stroke="#3A4048"/><path d="M14 74h66"/><path d="M20 40l18-12 18 18 18-22" stroke-dasharray="4 5"/></svg></div>
+          <span class="idx">03</span>
+          <h3>Chaque intervention s'ajoute</h3>
+          <p>Devis validé, facture émise, entretien enregistré : l'historique se complète seul, avec son niveau de preuve.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION GARAGE -->
+<section class="mv-section mv-alt">
+  <div class="mv-wrap split" style="padding:0 20px">
+    <div class="reveal">
+      <p class="mv-eyebrow">Pour le garage</p>
+      <h2>Moins d'administratif, plus de temps à l'atelier.</h2>
+      <p>Agenda, devis, facture et suivi des interventions dans une seule interface, utilisable sur tablette au comptoir comme dans l'atelier.</p>
+      <ul class="checks">
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Agenda et prise de rendez-vous en ligne</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Devis et factures à partir de vos prestations</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Rappels d'entretien pour faire revenir les clients</li>
+      </ul>
+      <p style="margin-top:var(--mv-s5)"><a class="mv-link" href="garage/index.html">Essayer le prototype garage →</a></p>
+    </div>
+    <div class="split-media reveal" style="--d:120ms">
+      <div class="card-screen">
+        <div class="screen screen-fit" data-fit data-w="1024" data-h="640" style="aspect-ratio:1024/640;border-radius:14px"><iframe src="garage/index.html" title="" width="1024" height="640" loading="lazy" tabindex="-1" data-w="1024" data-h="640"></iframe></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION MOTARD -->
+<section class="mv-section">
+  <div class="mv-wrap split rev" style="padding:0 20px">
+    <div class="split-media reveal">
+      <div class="card-screen" style="display:grid;place-items:center;padding:var(--mv-s6) var(--mv-s5)">
+        <div class="screen screen-fit" data-fit data-w="390" data-h="780" style="aspect-ratio:390/780;width:min(100%,300px);border-radius:24px"><iframe src="motard/index.html" title="" width="390" height="780" loading="lazy" tabindex="-1" data-w="390" data-h="780"></iframe></div>
+      </div>
+    </div>
+    <div class="reveal" style="--d:120ms">
+      <p class="mv-eyebrow">Pour le motard</p>
+      <h2>Un historique complet, prouvé et toujours à jour.</h2>
+      <p>Chaque entretien porte son niveau de preuve : déclaré, avec facture, ou validé par le garage. Des rappels avant chaque échéance, et un rapport prêt pour la revente.</p>
+      <ul class="checks">
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Un historique classé par date, consultable partout</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Rappels d'entretien avant chaque échéance</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Rapport de revente avec lien de partage révocable</li>
+      </ul>
+      <p style="margin-top:var(--mv-s5)"><a class="mv-link" href="motard/index.html">Essayer le prototype motard →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATEUR -->
+<section class="mv-section mv-alt" id="calculateur">
+  <div class="mv-wrap" style="padding:0 20px">
+    <div class="sec-head reveal">
+      <p class="mv-eyebrow">Calculateur de rentabilité</p>
+      <h2>Vos chiffres, pas les nôtres.</h2>
+      <p>Réglez chaque hypothèse avec votre équipe. Le calcul sépare l'argent réel du temps gagné. Aucun gain n'est garanti.</p>
+    </div>
+    <div class="calc-frame reveal">
+      <iframe src="calculateur/index.html" title="Calculateur de rentabilité Motavia" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- TARIF -->
+<section class="mv-section" id="tarif">
+  <div class="mv-wrap" style="padding:0 20px">
+    <div class="price-card reveal">
+      <div>
+        <p class="mv-eyebrow">Tarif fondateur</p>
+        <p class="big">À partir de 49&nbsp;€<small> / mois</small></p>
+        <p style="margin-top:var(--mv-s4)">Pour les premiers garages partenaires. Sans engagement pendant l'essai de 30 jours. Le prix définitif est précisé avant tout abonnement.</p>
+        <div class="hero-cta" style="margin-top:var(--mv-s5)"><a class="mv-btn mv-btn-primary" href="mailto:ramonnoah60@gmail.com?subject=Demande%20de%20d%C3%A9mo%20Motavia">Demander une démo</a></div>
+      </div>
+      <ul>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Agenda et rendez-vous en ligne</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Devis, factures et fiches clients</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Historique des motos et rappels</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Installation et formation comprises</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="mv-section mv-alt" id="faq">
+  <div class="mv-wrap" style="padding:0 20px">
+    <div class="sec-head reveal" style="text-align:center;margin-left:auto;margin-right:auto">
+      <p class="mv-eyebrow">Questions fréquentes</p>
+      <h2>Ce que l'on nous demande.</h2>
+    </div>
+    <div class="faq reveal">
+      <details open><summary>Motavia est-il déjà disponible ?<span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="answer">Non. Le projet est en cours de développement, et le lancement est visé en mars 2027. Les prototypes présentés ici utilisent des données fictives.</div></details>
+      <details><summary>Mes données et celles de mes clients sont-elles protégées ?<span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="answer">Le motard reste propriétaire de son dossier. Il autorise son garage et peut retirer cet accès à tout moment. Les règles de sécurité sont vérifiées avant le lancement.</div></details>
+      <details><summary>Faut-il installer quelque chose à l'atelier ?<span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="answer">Non. L'outil fonctionne dans le navigateur d'une tablette ou d'un ordinateur. L'installation et la formation sont prévues pour les premiers garages.</div></details>
+      <details><summary>Que coûte l'essai ?<span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="answer">L'essai dure 30 jours, sans engagement. Le tarif fondateur débute à partir de 49 € par mois. Le prix définitif est précisé avant tout abonnement.</div></details>
+      <details><summary>Comment faire pour tester ?<span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <div class="answer">Ouvrez le prototype garage sur une tablette, ou demandez une démo de 20 minutes par e-mail.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- APPEL FINAL -->
+<section class="final">
+  <div class="mv-wrap" style="padding:0 20px">
+    <h2 class="reveal">Parlons de votre atelier.</h2>
+    <p class="reveal" style="--d:120ms">Une démo de 20 minutes, en visio ou sur place. Vous repartez avec une vision claire de ce que Motavia peut changer chez vous.</p>
+    <div class="hero-cta reveal" style="--d:240ms">
+      <a class="mv-btn mv-btn-primary" href="mailto:ramonnoah60@gmail.com?subject=Demande%20de%20d%C3%A9mo%20Motavia">Demander une démo</a>
+      <a class="mv-btn mv-btn-ghost" href="garage/index.html">Voir le prototype</a>
+    </div>
   </div>
 </section>
 </main>
 
-<footer class="wrap"><div class="foot">
-  <span>Motavia · projet en développement</span>
-  <span><a href="mailto:ramonnoah60@gmail.com">ramonnoah60@gmail.com</a></span>
-</div></footer>
+<footer class="mv-foot"><div class="foot-grid">
+  <div>
+    <a class="mv-brand" href="index.html" style="color:var(--mv-ink)"><img src="assets/logo.svg" alt="" width="28" height="28">Motavia</a>
+    <p style="margin-top:var(--mv-s3);max-width:34ch">Le dossier de vie de votre moto, partagé avec votre garage.</p>
+  </div>
+  <div><h4>Démos</h4><a href="garage/index.html">Prototype garage</a><a href="motard/index.html">Prototype motard</a><a href="calculateur/index.html">Calculateur</a></div>
+  <div><h4>Contact</h4><a href="mailto:ramonnoah60@gmail.com">ramonnoah60@gmail.com</a><a href="#faq">Questions fréquentes</a></div>
+</div>
+<div class="foot-bottom" style="max-width:1200px;margin:var(--mv-s6) auto 0;padding:var(--mv-s5) 0 0"><span>Motavia est un projet en cours de développement. Démo : données fictives.</span><span>© 2026</span></div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Mise à l'échelle des maquettes (iframes des prototypes) */
+  function fit() {
+    document.querySelectorAll('[data-fit]').forEach(function (box) {
+      var ifr = box.querySelector('iframe'); if (!ifr) return;
+      var w = +ifr.getAttribute('data-w'), h = +ifr.getAttribute('data-h');
+      var s = box.clientWidth / w;
+      ifr.style.transform = 'scale(' + s + ')';
+      ifr.style.width = w + 'px'; ifr.style.height = h + 'px';
+      box.style.height = (h * s) + 'px';
+    });
+  }
+  fit(); window.addEventListener('resize', fit);
+
+  /* Barre de navigation : opaque et floutée au défilement */
+  var top = document.getElementById('top');
+  function onScroll() {
+    top.classList.toggle('is-scrolled', window.scrollY > 12);
+    if (!reduce) {
+      var y = window.scrollY;
+      document.querySelectorAll('.mock[data-speed]').forEach(function (m) {
+        var s = +m.getAttribute('data-speed');
+        m.style.translate = '0 ' + (y * s * -1) + 'px';
+      });
+    }
+    /* Ligne de route : se dessine avec le défilement de la section */
+    var route = document.getElementById('routeFg'), wrap = document.querySelector('.route-wrap');
+    if (route && wrap) {
+      var r = wrap.getBoundingClientRect(), vh = window.innerHeight;
+      var p = (vh * 0.6 - r.top) / (r.height);
+      p = Math.max(0, Math.min(1, p));
+      route.style.strokeDashoffset = String(1000 * (1 - p));
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Apparition des sections au défilement */
+  var items = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  /* Compteurs animés */
+  function count(el) {
+    var target = +el.getAttribute('data-count');
+    if (reduce) { el.textContent = target; return; }
+    var t0 = null, dur = 1400;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * e);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window && !reduce) {
+    var co = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { count(e.target); co.unobserve(e.target); }
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-count]').forEach(function (el) { co.observe(el); });
+  } else {
+    document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = el.getAttribute('data-count'); });
+  }
+})();
+</script>
 </body></html>

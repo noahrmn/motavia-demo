@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Motavia">
+  <defs>
+    <linearGradient id="mvg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFB547"/>
+      <stop offset="1" stop-color="#E8850A"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="46" height="46" rx="12" fill="#1F2328" stroke="#2F353C"/>
+  <path d="M11 36V13.5L24 27.5 37 13.5V36" fill="none" stroke="url(#mvg)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 27.5 V36" fill="none" stroke="#F5F3EE" stroke-opacity=".0" stroke-width="2"/>
+  <circle cx="37" cy="38.5" r="3" fill="#FF9F1C"/>
+</svg>
