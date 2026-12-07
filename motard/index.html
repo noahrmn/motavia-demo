@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motavia · Prototype motard (démo)</title>
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Concept : application mobile, une colonne centrée. Sombre par défaut (usage le soir, à l'extérieur), clair disponible.
+   Ambre = action, vert / bleu / gris = niveau de preuve de chaque entrée d'historique. Compteur façon odomètre. */
+:root {
+  --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
+  --accent: #FF9F1C; --accent-ink: #FFB74D; --on-accent: #15181C;
+  --ok: #4CD08A; --ok-bg: #163A29; --ok-fill: #2FBF71;
+  --info: #7BA7FF; --info-bg: #1B2B4A; --info-fill: #4C8DFF;
+  --neutral: #A9AFB7; --neutral-bg: #2B3037; --neutral-fill: #8A9099;
+  --warn: #FFB74D; --warn-bg: #3A2A12; --danger: #FF8A80; --danger-bg: #3F1D1B;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #F3F1EC; --surface: #FFFFFF; --surface-2: #F8F6F1; --ink: #15181C; --muted: #5C626B; --line: #E2DED5;
+    --accent-ink: #9A5800;
+    --ok: #1B8A4F; --ok-bg: #E3F4EA; --info: #2B63C9; --info-bg: #E5EDFB; --neutral: #5C626B; --neutral-bg: #ECEAE4;
+    --warn: #9A5800; --warn-bg: #FFF0D9; --danger: #B3261E; --danger-bg: #FCE8E6; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #F3F1EC; --surface: #FFFFFF; --surface-2: #F8F6F1; --ink: #15181C; --muted: #5C626B; --line: #E2DED5;
+  --accent-ink: #9A5800;
+  --ok: #1B8A4F; --ok-bg: #E3F4EA; --info: #2B63C9; --info-bg: #E5EDFB; --neutral: #5C626B; --neutral-bg: #ECEAE4;
+  --warn: #9A5800; --warn-bg: #FFF0D9; --danger: #B3261E; --danger-bg: #FCE8E6; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent-ink); font-weight: 600; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: 1.05rem; font-weight: 700; }
+h3 { font-size: .95rem; font-weight: 700; }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+.eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+.app { max-width: 480px; margin: 0 auto; padding-block: 14px 110px; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -.02em; }
+.top .tools { display: flex; gap: 8px; }
+.icon-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 11px; font-weight: 700; font-size: .82rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: .92rem; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.danger { color: var(--danger); }
+.btn.sm { padding: 7px 11px; font-size: .82rem; border-radius: 10px; }
+.btn.full { width: 100%; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; border-radius: 99px; padding: 3px 10px; background: var(--neutral-bg); color: var(--neutral); white-space: nowrap; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.info { background: var(--info-bg); color: var(--info); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); } .chip.danger { background: var(--danger-bg); color: var(--danger); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.proof { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+.proof.v { background: var(--ok-bg); color: var(--ok); } .proof.f { background: var(--info-bg); color: var(--info); } .proof.d { background: var(--neutral-bg); color: var(--neutral); }
+
+/* Odomètre */
+.odo { display: inline-flex; gap: 4px; align-items: center; }
+.odo i { font-style: normal; font-weight: 800; font-size: 1.9rem; font-variant-numeric: tabular-nums; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 2px 7px; line-height: 1.2; }
+.odo em { font-style: normal; font-weight: 700; color: var(--muted); margin-left: 6px; }
+.proofbar { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--neutral-bg); gap: 2px; }
+.proofbar i { display: block; height: 100%; }
+.proofbar .v { background: var(--ok-fill); } .proofbar .f { background: var(--info-fill); } .proofbar .d { background: var(--neutral-fill); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); }
+.legend b { color: var(--ink); }
+.meter { height: 10px; border-radius: 99px; background: var(--neutral-bg); overflow: hidden; }
+.meter > i { display: block; height: 100%; border-radius: 99px; background: var(--ok-fill); }
+.meter.warn > i { background: var(--accent); } .meter.danger > i { background: #E5574B; }
+
+.item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
+.item:first-child { border-top: 0; padding-top: 0; } .item .grow { flex: 1; min-width: 0; }
+.timeline { display: flex; flex-direction: column; }
+.tl { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding-bottom: 18px; position: relative; }
+.tl::before { content: ""; position: absolute; left: 10px; top: 18px; bottom: 0; width: 2px; background: var(--line); } .tl:last-child::before { display: none; }
+.tl .pin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line); background: var(--surface); margin-top: 1px; }
+.tl.v .pin { border-color: var(--ok-fill); } .tl.f .pin { border-color: var(--info-fill); } .tl.d .pin { border-color: var(--neutral-fill); }
+.tl .head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 6px 12px; font-weight: 700; font-size: .8rem; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+label { font-size: .8rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
+select, input[type="number"], input[type="text"] { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; width: 100%; min-width: 0; }
+.field { display: flex; flex-direction: column; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.scan { border: 2px dashed var(--line); border-radius: 12px; padding: 14px; text-align: center; background: var(--surface-2); }
+.scan.done { border-style: solid; border-color: var(--info-fill); }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.step { text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
+.step i { display: block; height: 8px; border-radius: 99px; background: var(--neutral-bg); margin-bottom: 6px; }
+.step.on { color: var(--ink); } .step.on i { background: var(--accent); }
+.photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.photo { aspect-ratio: 4/3; border-radius: 10px; background: linear-gradient(135deg, var(--surface-2), var(--line)); display: grid; place-items: center; font-size: .72rem; color: var(--muted); font-weight: 700; }
+
+.cert { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.cert .stamp { width: 52px; height: 52px; flex: none; }
+.cert hr { border: 0; border-top: 1px dashed var(--line); margin: 0; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; font-size: .88rem; } .kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 700; text-align: right; }
+.linkbox { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-weight: 700; word-break: break-all; font-variant-numeric: tabular-nums; }
+.plans { display: grid; gap: 10px; }
+.plan { text-align: left; border: 2px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 14px; width: 100%; }
+.plan[aria-pressed="true"] { border-color: var(--accent); background: var(--warn-bg); }
+.price { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.strike { text-decoration: line-through; color: var(--muted); font-weight: 600; font-size: .9rem; margin-left: 6px; }
+
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; background: var(--surface); border-top: 1px solid var(--line); }
+.tabs nav { display: flex; width: 100%; max-width: 480px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
+.tabs a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: .68rem; font-weight: 700; padding: 6px 2px; border-radius: 10px; position: relative; }
+.tabs a[aria-current="page"] { color: var(--accent-ink); }
+.tabs svg { width: 22px; height: 22px; }
+.tabs .pip { position: absolute; top: 2px; right: 22%; min-width: 16px; height: 16px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .66rem; display: grid; place-items: center; padding: 0 4px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; width: max-content; max-width: min(92vw, 440px); font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,.35); z-index: 30; }
+.toast[hidden] { display: none; }
+.demo { font-size: .78rem; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .btn, .meter > i, .proofbar i { transition: background .15s, width .4s; } }
+</style>
+</head><body>
+<header class="mv-top"><div class="mv-top-in">
+<a class="mv-brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#2A2F36"/><path d="M8 27V10l10 11L28 10v17" fill="none" stroke="#FF9F1C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="27" r="2.4" fill="#FF9F1C"/></svg>Motavia</a>
+<nav class="mv-nav" aria-label="Navigation"><a href="../index.html">Accueil</a><a href="../garage/index.html">Garage</a><a href="../motard/index.html" aria-current="page">Motard</a><a href="../calculateur/index.html">Calculateur</a></nav></div></header>
+<div class="mv-demo">Démo, données fictives <span>· le prototype n'est pas un produit fini</span></div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#2A2F36"/><path d="M8 27V10l10 11L28 10v17" fill="none" stroke="#FF9F1C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="27" r="2.4" fill="#FF9F1C"/></svg>
+      Motavia
+    </div>
+    <div class="tools"><a class="icon-btn" href="#abonnement" style="text-decoration:none;color:var(--ink)">Abonnement</a><button class="icon-btn" id="themeBtn" type="button">Thème clair</button></div>
+  </header>
+  <main id="view" tabindex="-1" class="stack"></main>
+  <p class="demo">Prototype : toutes les données sont fictives. Les prix sont des hypothèses à valider.</p>
+</div>
+<div class="tabs"><nav id="tabs" aria-label="Navigation principale"></nav></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var eur = function (n) { return n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" }); };
+  var kmf = function (n) { return n.toLocaleString("fr-FR") + " km"; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var PROOF = { v: "Validé par un garage", f: "Facture jointe", d: "Déclaré par moi" };
+
+  var moto = { nom: "Yamaha MT-07", an: 2021, plaque: "GH-482-TS", km: 24380 };
+  var hist = [
+    { date: "12 sept. 2026", km: 23950, titre: "Vidange et filtre à huile", cout: 119, proof: "v", par: "Garage Delmas Moto" },
+    { date: "3 avr. 2026", km: 19800, titre: "Pneus avant et arrière", cout: 342, proof: "f", par: "Facture jointe" },
+    { date: "15 oct. 2025", km: 14200, titre: "Chaîne et pignons", cout: 210, proof: "d", par: "Saisi par moi" },
+    { date: "20 juin 2025", km: 10100, titre: "Plaquettes de frein avant", cout: 96, proof: "v", par: "Garage Delmas Moto" },
+    { date: "2 mars 2025", km: 6000, titre: "Première révision", cout: 149, proof: "v", par: "Garage Delmas Moto" }
+  ];
+  var rappels = [
+    { id: 1, n: "Assurance", d: "Échéance dans 23 jours", pct: 94, on: true },
+    { id: 2, n: "Chaîne : graissage", d: "Dans 420 km (tous les 1 000 km)", pct: 58, on: true },
+    { id: 3, n: "Liquide de frein", d: "Dans 4 mois (tous les 2 ans)", pct: 83, on: true },
+    { id: 4, n: "Pneus", d: "Contrôle conseillé dans 6 620 km", pct: 38, on: true },
+    { id: 5, n: "Vidange et filtre", d: "Dans 5 570 km ou 10 mois", pct: 7, on: true }
+  ];
+  var CRENEAUX = ["Mardi 8 déc., 9h00", "Mercredi 9 déc., 14h00", "Jeudi 10 déc., 10h30", "Vendredi 11 déc., 16h00"];
+  var MOTIFS = ["Vidange et filtre", "Pneus", "Freins", "Diagnostic", "Révision complète"];
+  var S = {
+    route: "accueil", filtre: "tous", scan: false, rdv: null, rdvMotif: 0, rdvCren: 0,
+    devis: { n: "D-2026-043", titre: "Plaquettes de frein avant", lignes: [["Plaquettes de frein avant (paire)", 74], ["Main-d'œuvre, 1 heure", 58]], statut: "À valider" },
+    etape: 1, lien: null, plan: "plus", code: true, accesGarage: true
+  };
+  var ETAPES = ["Reçue", "En cours", "Pièce commandée", "Prête"];
+  var TABS = [["accueil", "Accueil", '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+    ["historique", "Historique", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+    ["rappels", "Rappels", '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/>'],
+    ["garage", "Garage", '<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6z"/>'],
+    ["revente", "Revente", '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>']];
+
+  function counts() { var c = { v: 0, f: 0, d: 0 }; hist.forEach(function (h) { c[h.proof]++; }); return c; }
+  function pending() { return (S.devis.statut === "À valider" ? 1 : 0); }
+  function tabs() {
+    document.getElementById("tabs").innerHTML = TABS.map(function (t) {
+      var cur = S.route === t[0] ? ' aria-current="page"' : "", pip = t[0] === "garage" && pending() ? '<span class="pip">' + pending() + "</span>" : "";
+      return '<a href="#' + t[0] + '"' + cur + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t[2] + "</svg>" + t[1] + pip + "</a>";
+    }).join("");
+  }
+  var toastT;
+  function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 4200); }
+  function odo(n) { return '<span class="odo" role="text" aria-label="' + kmf(n) + '">' + String(n).split("").map(function (d) { return "<i>" + d + "</i>"; }).join("") + "<em>km</em></span>"; }
+  function proofBar() {
+    var c = counts(), t = hist.length;
+    return '<div class="proofbar" role="img" aria-label="' + c.v + " validés par un garage, " + c.f + " avec facture, " + c.d + ' déclarés">' +
+      (c.v ? '<i class="v" style="flex:' + c.v + '"></i>' : "") + (c.f ? '<i class="f" style="flex:' + c.f + '"></i>' : "") + (c.d ? '<i class="d" style="flex:' + c.d + '"></i>' : "") + "</div>" +
+      '<div class="legend" style="margin-top:8px"><span><b>' + c.v + "</b> validés garage</span><span><b>" + c.f + "</b> facture</span><span><b>" + c.d + "</b> déclarés</span></div>";
+  }
+  function tlHtml(list) {
+    return '<div class="timeline">' + list.map(function (h) {
+      return '<div class="tl ' + h.proof + '"><div class="pin"></div><div><div class="head"><b>' + esc(h.titre) + '</b><span class="proof ' + h.proof + '">' + PROOF[h.proof] + '</span></div><div class="small muted">' + h.date + " · " + kmf(h.km) + " · " + eur(h.cout) + " · " + esc(h.par) + "</div></div></div>";
+    }).join("") + "</div>";
+  }
+  function tone(p) { return p >= 90 ? "danger" : p >= 70 ? "warn" : ""; }
+  function ttc(d) { var ht = d.lignes.reduce(function (s, l) { return s + l[1]; }, 0); return { ht: ht, ttc: ht * 1.2 }; }
+
+  var V = {};
+  V.accueil = function () {
+    var urg = rappels.filter(function (r) { return r.on; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3);
+    var c = counts(), pct = Math.round(c.v / hist.length * 100);
+    var ban = S.devis.statut === "À valider" ? '<a href="#garage" style="text-decoration:none"><div class="card" style="border-color:var(--accent)"><div class="row between"><div><b>Devis à valider</b><div class="small muted">Garage Delmas Moto · ' + eur(ttc(S.devis).ttc) + '</div></div><span class="chip warn">À valider</span></div></div></a>' : "";
+    return '<section class="card stack"><div class="row between"><div><h1>' + esc(moto.nom) + '</h1><div class="small muted">' + moto.an + " · " + moto.plaque + '</div></div><span class="chip ok"><i class="dot"></i>Garage connecté</span></div>' + '<div>' + odo(moto.km) + '</div>' +
+      '<div class="row"><button class="btn primary" data-a="aller" data-r="historique" type="button">Ajouter une intervention</button><button class="btn" data-a="aller" data-r="garage" type="button">Prendre rendez-vous</button></div></section>' + ban +
+      '<section class="card stack"><div class="row between"><h2>Mon dossier</h2><span class="chip ' + (pct >= 60 ? "ok" : "warn") + '">' + pct + " % validé garage</span></div>" + proofBar() + '<p class="small muted" style="margin:0">Plus votre dossier est validé par des garages, plus votre moto se revend facilement. <a href="#revente">Voir le rapport de revente</a></p></section>' +
+      '<section class="card stack"><div class="row between"><h2>À prévoir</h2><a href="#rappels" class="small">Tous les rappels</a></div>' + urg.map(function (r) {
+        return '<div><div class="row between"><b>' + esc(r.n) + '</b><span class="small muted">' + esc(r.d) + '</span></div><div class="meter ' + tone(r.pct) + '" style="margin-top:6px" aria-hidden="true"><i style="width:' + r.pct + '%"></i></div></div>';
+      }).join("") + "</section>";
+  };
+
+  V.historique = function () {
+    var list = hist.filter(function (h) { return S.filtre === "tous" || h.proof === S.filtre; });
+    var F = [["tous", "Tout"], ["v", "Validé garage"], ["f", "Facture"], ["d", "Déclaré"]];
+    var scan = S.scan ? '<div class="scan done"><b>Facture lue</b><div class="small muted">Vidange et filtre à huile · 24 380 km · 119,00 € détectés</div></div>' :
+      '<div class="scan"><div class="small muted" style="margin-bottom:8px">Photographiez votre facture : Motavia lit la date, le kilométrage et les prestations.</div><button class="btn sm" type="button" data-a="scan">Joindre la photo de la facture</button></div>';
+    return '<div class="row between"><h1>Historique</h1><span class="chip">' + hist.length + " entrées</span></div>" +
+      '<section class="card stack"><h2>Ajouter une intervention</h2>' + scan +
+      '<div class="two"><div class="field"><label for="it">Prestation</label><select id="it"><option>Vidange et filtre à huile</option><option>Pneus</option><option>Plaquettes de frein</option><option>Chaîne et pignons</option><option>Autre</option></select></div><div class="field"><label for="ic">Coût (€)</label><input id="ic" type="number" min="0" value="' + (S.scan ? 119 : 80) + '"></div></div>' +
+      '<div class="small muted">Niveau de preuve de cette entrée : <span class="proof ' + (S.scan ? "f" : "d") + '">' + (S.scan ? PROOF.f : PROOF.d) + "</span></div>" +
+      '<button class="btn primary full" type="button" data-a="ajout">Enregistrer</button></section>' +
+      '<div class="filters" role="group" aria-label="Filtrer par niveau de preuve">' + F.map(function (f) { return '<button type="button" data-a="filtre" data-f="' + f[0] + '" aria-pressed="' + (S.filtre === f[0]) + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      '<section class="card">' + (list.length ? tlHtml(list) : '<span class="muted">Aucune entrée à ce niveau.</span>') + "</section>";
+  };
+
+  V.rappels = function () {
+    return '<h1>Rappels</h1><p class="muted" style="margin:0">Motavia vous prévient avant chaque échéance, par notification.</p>' +
+      '<section class="card">' + rappels.map(function (r) {
+        return '<div class="item" style="align-items:flex-start"><div class="grow"><div class="row between"><b>' + esc(r.n) + '</b>' + (r.pct >= 90 ? '<span class="chip danger">Urgent</span>' : r.pct >= 70 ? '<span class="chip warn">Bientôt</span>' : "") + '</div><div class="small muted">' + esc(r.d) + '</div><div class="meter ' + tone(r.pct) + '" style="margin:8px 0 10px" aria-hidden="true"><i style="width:' + r.pct + '%"></i></div>' +
+          '<div class="row"><button class="btn sm" type="button" data-a="fait" data-id="' + r.id + '">Marquer comme fait</button><button class="btn sm" type="button" data-a="notif" data-id="' + r.id + '" aria-pressed="' + r.on + '">' + (r.on ? "Notification activée" : "Notification coupée") + "</button></div></div></div>";
+      }).join("") + "</section>";
+  };
+
+  V.garage = function () {
+    var d = S.devis, t = ttc(d), et = ETAPES.map(function (e, i) { return '<div class="step ' + (i <= S.etape ? "on" : "") + '"><i></i>' + e + "</div>"; }).join("");
+    var dev = d.statut === "À valider" ? '<section class="card stack" style="border-color:var(--accent)"><div class="row between"><h2>Devis à valider</h2><span class="chip warn">À valider</span></div><div class="small muted">' + d.n + " · " + esc(d.titre) + "</div>" +
+      d.lignes.map(function (l) { return '<div class="row between"><span>' + esc(l[0]) + '</span><b class="num">' + eur(l[1]) + "</b></div>"; }).join("") +
+      '<div class="row between" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Total TTC (TVA 20 %)</span><b class="num" style="font-size:1.2rem">' + eur(t.ttc) + '</b></div><div class="row"><button class="btn primary" type="button" data-a="devis-ok">Accepter</button><button class="btn danger" type="button" data-a="devis-ko">Refuser</button></div></section>' :
+      '<section class="card"><div class="row between"><div><b>Devis ' + d.n + "</b><div class=\"small muted\">" + esc(d.titre) + " · " + eur(t.ttc) + '</div></div><span class="chip ' + (d.statut === "Accepté" ? "ok" : "danger") + '">' + d.statut + "</span></div></section>";
+    var rdv = S.rdv ? '<div class="row between"><div><b>' + esc(S.rdv.motif) + '</b><div class="small muted">' + esc(S.rdv.cren) + '</div></div><span class="chip ' + (S.rdv.ok ? "ok" : "warn") + '">' + (S.rdv.ok ? "Confirmé" : "Demandé") + "</span></div>" + (S.rdv.ok ? "" : '<button class="btn sm" type="button" data-a="rdv-ok">Simuler la confirmation du garage</button>') :
+      '<div class="two"><div class="field"><label for="rm">Motif</label><select id="rm" data-a="rm">' + MOTIFS.map(function (m, i) { return '<option value="' + i + '"' + (i === S.rdvMotif ? " selected" : "") + ">" + m + "</option>"; }).join("") + '</select></div><div class="field"><label for="rc">Créneau</label><select id="rc" data-a="rc">' + CRENEAUX.map(function (m, i) { return '<option value="' + i + '"' + (i === S.rdvCren ? " selected" : "") + ">" + m + "</option>"; }).join("") + '</select></div></div><button class="btn primary full" type="button" data-a="rdv-go">Demander ce rendez-vous</button>';
+    return '<h1>Mon garage</h1><section class="card stack"><div class="row between"><div><h2>Garage Delmas Moto</h2><div class="small muted">Accès à mon dossier moto</div></div><span class="chip ' + (S.accesGarage ? "ok" : "") + '"><i class="dot"></i>' + (S.accesGarage ? "Accordé" : "Révoqué") + '</span></div><p class="small muted" style="margin:0">Ce garage inscrit ses interventions dans votre dossier. Vous pouvez retirer son accès à tout moment : l\'historique déjà validé reste.</p><button class="btn sm" type="button" data-a="acces">' + (S.accesGarage ? "Révoquer l'accès" : "Rétablir l'accès") + "</button></section>" +
+      dev + '<section class="card stack"><h2>Rendez-vous</h2>' + rdv + "</section>" +
+      '<section class="card stack"><div class="row between"><h2>Ma moto à l\'atelier</h2><span class="chip ' + (S.etape === 3 ? "ok" : "info") + '">' + ETAPES[S.etape] + '</span></div><div class="steps" aria-label="Étapes de l\'intervention">' + et + '</div><div class="photos" aria-label="Photos de l\'atelier"><div class="photo">Photo 1</div><div class="photo">Photo 2</div><div class="photo">Photo 3</div></div>' +
+      (S.etape < 3 ? '<button class="btn sm" type="button" data-a="etape">Simuler l\'avancement du garage</button>' : '<div class="small muted">Moto prête. Facture reçue et ajoutée à votre historique.</div>') + "</section>";
+  };
+
+  V.revente = function () {
+    var c = counts(), tot = hist.length, pct = Math.round(c.v / tot * 100), sum = hist.reduce(function (s, h) { return s + h.cout; }, 0);
+    var lien = S.lien ? '<div class="stack"><div class="linkbox">' + S.lien.url + '</div><div class="small muted">' + (S.lien.rev ? "Lien révoqué : l'acheteur n'a plus accès." : "Valable 30 jours, lecture seule, révocable.") + '</div><div class="row">' + (S.lien.rev ? "" : '<button class="btn sm primary" type="button" data-a="copier">Copier le lien</button><button class="btn sm danger" type="button" data-a="revoquer">Révoquer</button>') + '<button class="btn sm" type="button" data-a="nouveau-lien">Nouveau lien</button></div></div>' :
+      '<button class="btn primary full" type="button" data-a="nouveau-lien">Créer un lien de partage</button>';
+    return "<h1>Rapport de revente</h1><p class=\"muted\" style=\"margin:0\">Ce que verra l'acheteur de votre " + esc(moto.nom) + ".</p>" +
+      '<section class="cert"><div class="row between" style="flex-wrap:nowrap"><div><div class="eyebrow">Rapport d\'historique Motavia</div><h2 style="margin-top:4px">' + esc(moto.nom) + " · " + moto.an + '</h2></div><svg class="stamp" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" fill="none" stroke="#FF9F1C" stroke-width="3"/><path d="M15 36V16l11 12 11-12v20" fill="none" stroke="#FF9F1C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><hr>' +
+      '<dl class="kv"><dt>Plaque</dt><dd>' + moto.plaque + "</dd><dt>Compteur</dt><dd class=\"num\">" + kmf(moto.km) + "</dd><dt>Entretiens</dt><dd>" + tot + "</dd><dt>Dépenses d'entretien</dt><dd class=\"num\">" + eur(sum) + "</dd></dl><hr>" +
+      '<div><div class="row between" style="margin-bottom:8px"><b>Niveau de preuve</b><span class="chip ' + (pct >= 60 ? "ok" : "warn") + '">' + pct + " % validé garage</span></div>" + proofBar() + "</div><hr><div class=\"eyebrow\">Détail</div>" + tlHtml(hist.slice(0, 3)) + '<div class="small muted">' + (tot - 3) + " autres entrées dans le rapport complet.</div></section>" +
+      '<section class="card stack"><h2>Partager avec un acheteur</h2>' + lien + '<p class="small muted" style="margin:0">Dans l\'application réelle, le PDF est aussi téléchargeable. Le rapport à l\'unité coûte ' + eur(9.9) + ", ou 2 par an avec le forfait Plus.</p></section>";
+  };
+
+  V.abonnement = function () {
+    var std = S.code ? 19.99 : 24.99, plus = S.code ? 39.99 : 49.99;
+    function plan(id, nom, prix, base, lignes) {
+      return '<button class="plan" type="button" data-a="plan" data-p="' + id + '" aria-pressed="' + (S.plan === id) + '"><div class="row between"><b>' + nom + '</b><span class="price">' + eur(prix) + '<span class="small muted" style="font-weight:600"> /an</span>' + (S.code ? '<span class="strike">' + eur(base) + "</span>" : "") + '</span></div><div class="small muted" style="margin-top:6px">' + lignes + "</div></button>";
+    }
+    return "<h1>Abonnement</h1>" + '<section class="card stack"><div class="row between"><h2>Essai gratuit</h2><span class="chip warn">9 jours restants</span></div><div class="meter warn" aria-hidden="true"><i style="width:36%"></i></div><p class="small muted" style="margin:0">À la fin de l\'essai, l\'accès à Motavia demande un abonnement. Votre dossier reste conservé.</p></section>' +
+      '<section class="card stack"><div class="plans">' + plan("standard", "Standard", std, 24.99, "1 moto, historique, rappels, rendez-vous et devis, suivi des dépenses") + plan("plus", "Plus", plus, 49.99, "Jusqu'à 5 motos, statistiques, plan d'entretien constructeur, 2 rapports de revente par an") + "</div>" +
+      '<div class="field"><label for="code">Code de mon garage</label><input id="code" type="text" value="' + (S.code ? "DELMAS-4K7Q" : "") + '" data-a="code"></div><div class="small muted">' + (S.code ? "Code appliqué : 20 % de réduction sur la première année." : "Saisissez le code de votre garage pour obtenir 20 % de réduction la première année.") + '</div><button class="btn primary full" type="button" data-a="abonner">S\'abonner</button></section>' +
+      '<p class="small muted">Simulation : dans l\'application, le paiement passe par l\'App Store ou Google Play.</p>';
+  };
+
+  function render() { var r = V[S.route] ? S.route : "accueil"; S.route = r; tabs(); document.getElementById("view").innerHTML = V[r](); }
+  window.addEventListener("hashchange", function () { S.route = location.hash.slice(1) || "accueil"; render(); window.scrollTo(0, 0); });
+  function go(r) { if (location.hash.slice(1) === r) render(); else location.hash = r; }
+  function copyText(t) {
+    try { navigator.clipboard.writeText(t).then(function () { toast("Lien copié."); }, function () { toast("Sélectionnez le lien pour le copier."); }); }
+    catch (e) { toast("Sélectionnez le lien pour le copier."); }
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-a]"); if (!el || el.tagName === "SELECT" || el.tagName === "INPUT") return;
+    var a = el.getAttribute("data-a"), id = Number(el.getAttribute("data-id"));
+    if (a === "aller") go(el.getAttribute("data-r"));
+    else if (a === "scan") { S.scan = true; toast("Facture lue : prestation, date et kilométrage détectés."); render(); }
+    else if (a === "ajout") {
+      var titre = document.getElementById("it").value, cout = Number(document.getElementById("ic").value) || 0;
+      hist.unshift({ date: "Aujourd'hui", km: moto.km, titre: titre, cout: cout, proof: S.scan ? "f" : "d", par: S.scan ? "Facture jointe" : "Saisi par moi" });
+      toast("Intervention ajoutée. Niveau de preuve : " + (S.scan ? "facture jointe" : "déclaré") + "."); S.scan = false; S.filtre = "tous"; render();
+    }
+    else if (a === "filtre") { S.filtre = el.getAttribute("data-f"); render(); }
+    else if (a === "fait") { var r = rappels.filter(function (x) { return x.id === id; })[0]; r.pct = 4; r.d = "Remis à zéro aujourd'hui"; toast(r.n + " marqué comme fait."); render(); }
+    else if (a === "notif") { var r2 = rappels.filter(function (x) { return x.id === id; })[0]; r2.on = !r2.on; render(); }
+    else if (a === "devis-ok") { S.devis.statut = "Accepté"; toast("Devis accepté. Le garage est prévenu."); render(); }
+    else if (a === "devis-ko") { S.devis.statut = "Refusé"; toast("Devis refusé. Le garage est prévenu."); render(); }
+    else if (a === "rdv-go") { S.rdv = { motif: MOTIFS[S.rdvMotif], cren: CRENEAUX[S.rdvCren], ok: false }; toast("Demande envoyée au garage."); render(); }
+    else if (a === "rdv-ok") { S.rdv.ok = true; toast("Le garage a confirmé votre rendez-vous."); render(); }
+    else if (a === "acces") { S.accesGarage = !S.accesGarage; toast(S.accesGarage ? "Accès rétabli." : "Accès révoqué. L'historique déjà validé est conservé."); render(); }
+    else if (a === "etape") {
+      S.etape++; toast("Étape « " + ETAPES[S.etape] + " » : le garage vous prévient.");
+      if (S.etape === 3) { hist.unshift({ date: "Aujourd'hui", km: moto.km, titre: "Plaquettes de frein avant", cout: 158.4, proof: "v", par: "Garage Delmas Moto" }); toast("Moto prête. La facture est ajoutée à votre historique, validée par le garage."); }
+      render();
+    }
+    else if (a === "nouveau-lien") { S.lien = { url: "motavia.app/r/" + Math.random().toString(36).slice(2, 10), rev: false }; toast("Lien de partage créé."); render(); }
+    else if (a === "copier") { copyText("https://" + S.lien.url); }
+    else if (a === "revoquer") { S.lien.rev = true; toast("Lien révoqué."); render(); }
+    else if (a === "plan") { S.plan = el.getAttribute("data-p"); render(); }
+    else if (a === "abonner") { toast("Simulation : l'abonnement " + (S.plan === "plus" ? "Plus" : "Standard") + " passerait par l'App Store ou Google Play."); }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target, a = el.getAttribute && el.getAttribute("data-a"); if (!a) return;
+    if (a === "rm") S.rdvMotif = Number(el.value); else if (a === "rc") S.rdvCren = Number(el.value);
+    else if (a === "code") { S.code = el.value.trim().toUpperCase() === "DELMAS-4K7Q"; render(); }
+  });
+
+  var themeBtn = document.getElementById("themeBtn");
+  function isDark() { var t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : !(window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches); }
+  function paint() { themeBtn.textContent = isDark() ? "Thème clair" : "Thème sombre"; }
+  themeBtn.addEventListener("click", function () { var n = isDark() ? "light" : "dark"; document.documentElement.setAttribute("data-theme", n); try { localStorage.setItem("motavia-theme-motard", n); } catch (e) {} paint(); });
+  try { var sv = localStorage.getItem("motavia-theme-motard"); if (sv) document.documentElement.setAttribute("data-theme", sv); } catch (e) {}
+  paint();
+  S.route = location.hash.slice(1) || "accueil"; render();
+})();
+</script>
+
+</body></html>

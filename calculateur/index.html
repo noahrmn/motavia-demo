@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motavia · Calculateur de rentabilité (démo)</title>
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Concept : outil de discussion à poser sur la table, sur tablette. Le garagiste règle ses propres chiffres,
+   le résultat sépare l'argent réel du temps gagné. Même identité que le prototype garage (clair par défaut). */
+:root {
+  --bg: #F3F1EC; --surface: #FFFFFF; --surface-2: #F8F6F1; --ink: #15181C; --muted: #5C626B; --line: #E2DED5;
+  --accent: #FF9F1C; --accent-ink: #9A5800; --on-accent: #15181C;
+  --ok: #1B8A4F; --ok-bg: #E3F4EA; --warn: #9A5800; --warn-bg: #FFF0D9; --bad: #B3261E; --bad-bg: #FCE8E6;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
+    --accent-ink: #FFB74D; --ok: #4CD08A; --ok-bg: #163A29; --warn: #FFB74D; --warn-bg: #3A2A12; --bad: #FF8A80; --bad-bg: #3F1D1B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
+  --accent-ink: #FFB74D; --ok: #4CD08A; --ok-bg: #163A29; --warn: #FFB74D; --warn-bg: #3A2A12; --bad: #FF8A80; --bad-bg: #3F1D1B; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.05rem; font-weight: 700; margin: 0; }
+.wrap { max-width: 1000px; margin: 0 auto; padding-block: 18px 40px; display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: .88rem; }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+label { font-size: .86rem; font-weight: 700; display: block; margin-bottom: 4px; }
+.field { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.field:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.inputs { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; align-items: center; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="number"] { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
+.hint { font-size: .8rem; color: var(--muted); }
+.line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.line:first-child { border-top: 0; }
+.line b { white-space: nowrap; }
+.total { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: .78rem; font-weight: 700; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.warn { background: var(--warn-bg); color: var(--warn); } .pill.bad { background: var(--bad-bg); color: var(--bad); }
+.result { border-radius: 12px; padding: 14px; }
+.result.ok { background: var(--ok-bg); } .result.warn { background: var(--warn-bg); } .result.bad { background: var(--bad-bg); }
+.note { border-left: 3px solid var(--accent); background: var(--surface-2); padding: 10px 12px; border-radius: 0 10px 10px 0; font-size: .88rem; }
+@media (max-width: 800px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head><body>
+<header class="mv-top"><div class="mv-top-in">
+<a class="mv-brand" href="../index.html"><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#2A2F36"/><path d="M8 27V10l10 11L28 10v17" fill="none" stroke="#FF9F1C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="27" r="2.4" fill="#FF9F1C"/></svg>Motavia</a>
+<nav class="mv-nav" aria-label="Navigation"><a href="../index.html">Accueil</a><a href="../garage/index.html">Garage</a><a href="../motard/index.html">Motard</a><a href="../calculateur/index.html" aria-current="page">Calculateur</a></nav></div></header>
+<div class="mv-demo">Démo, données fictives <span>· le prototype n'est pas un produit fini</span></div>
+
+<div class="wrap">
+  <div class="head">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#15181C"/><path d="M8 27V10l10 11L28 10v17" fill="none" stroke="#FF9F1C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="27" r="2.4" fill="#FF9F1C"/></svg>
+      Motavia · Calculateur de rentabilité
+    </div>
+    <div class="row" role="group" aria-label="Scénarios de départ">
+      <button class="btn" type="button" data-preset="prudent">Prudent</button>
+      <button class="btn" type="button" data-preset="median">Médian</button>
+      <button class="btn" type="button" data-preset="optimiste">Optimiste</button>
+    </div>
+  </div>
+  <div>
+    <h1>Ce que Motavia pourrait vous rapporter, avec vos chiffres</h1>
+    <p class="muted" style="margin:6px 0 0">Réglez chaque hypothèse avec le garagiste. Ce sont des estimations de départ, pas des résultats : l'essai de 30 jours sert à les mesurer.</p>
+  </div>
+
+  <div class="grid">
+    <section class="card stack" aria-label="Hypothèses">
+      <div class="field"><label for="plan">Formule envisagée</label>
+        <div class="row" id="plan" role="group" aria-label="Formule">
+          <button class="btn" type="button" data-plan="essential">Essentiel 59 €</button>
+          <button class="btn" type="button" data-plan="pro">Pro 89 €</button>
+          <button class="btn" type="button" data-plan="premium">Premium 139 €</button>
+        </div>
+        <div class="hint">Les rappels SMS qui ramènent des clients font partie des formules Pro et Premium.</div></div>
+      <div class="field"><label for="h">Heures d'administratif économisées par semaine</label><div class="inputs"><input type="range" id="h_r" min="0" max="8" step="0.5"><input type="number" id="h" min="0" max="40" step="0.5"></div>
+        <div class="hint">Téléphone, rendez-vous, devis, factures, ressaisie.</div></div>
+      <div class="field"><label for="v">Valeur d'une heure (€)</label><div class="inputs"><input type="range" id="v_r" min="10" max="80" step="5"><input type="number" id="v" min="0" max="200" step="1"></div>
+        <div class="hint">Le coût interne de votre temps, pas le tarif de l'atelier.</div></div>
+      <div class="field"><label for="c">Clients ramenés par mois grâce aux rappels</label><div class="inputs"><input type="range" id="c_r" min="0" max="15" step="1"><input type="number" id="c" min="0" max="100" step="1"></div>
+        <div class="hint">Hypothèse la plus incertaine : à mesurer pendant l'essai.</div></div>
+      <div class="field"><label for="m">Marge d'un entretien moyen (€)</label><div class="inputs"><input type="range" id="m_r" min="20" max="200" step="5"><input type="number" id="m" min="0" max="500" step="1"></div>
+        <div class="hint">Pièces et main-d'œuvre, après coûts.</div></div>
+      <div class="field"><label for="n">Rendez-vous manqués évités par mois</label><div class="inputs"><input type="range" id="n_r" min="0" max="8" step="1"><input type="number" id="n" min="0" max="50" step="1"></div></div>
+      <div class="field"><label for="s">Valeur d'un créneau libéré (€)</label><div class="inputs"><input type="range" id="s_r" min="20" max="120" step="2"><input type="number" id="s" min="0" max="300" step="1"></div>
+        <div class="hint">Une heure d'atelier, au tarif horaire.</div></div>
+      <div class="field"><label for="p">Motards payants amenés par parrainage</label><div class="inputs"><input type="range" id="p_r" min="0" max="250" step="1"><input type="number" id="p" min="0" max="1000" step="1"></div>
+        <div class="hint" id="tier"></div></div>
+    </section>
+
+    <section class="stack" aria-label="Résultat" aria-live="polite">
+      <div class="card">
+        <h2 style="margin-bottom:8px">Par mois</h2>
+        <div class="line"><span>Marge sur entretiens récupérés (rappels)</span><b id="o_rappels"></b></div>
+        <div class="line"><span>Créneaux manqués évités</span><b id="o_noshow"></b></div>
+        <div class="line"><span>Parrainage</span><b id="o_parr"></b></div>
+        <div class="line" style="font-weight:800"><span>Argent réel</span><b id="o_cash"></b></div>
+        <div class="line"><span>Temps libéré (valeur interne, pas de l'argent en caisse)</span><b id="o_time"></b></div>
+        <div class="line"><span>Abonnement</span><b id="o_cost"></b></div>
+      </div>
+      <div class="result" id="res_cash">
+        <div class="small muted">Solde avec l'argent réel seulement</div>
+        <div class="total" id="o_solde_cash"></div>
+        <div class="small" id="o_msg_cash"></div>
+      </div>
+      <div class="result" id="res_all">
+        <div class="small muted">Solde en comptant le temps libéré</div>
+        <div class="total" id="o_solde_all"></div>
+        <div class="small" id="o_msg_all"></div>
+      </div>
+      <div class="note" id="o_be"></div>
+      <div class="note">Aucune de ces valeurs n'est garantie. Elles dépendent de votre clientèle et de la façon dont vous utilisez l'outil. Les tarifs et le barème de parrainage sont des propositions à valider avec vous.</div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var PLANS = { essential: 59, pro: 89, premium: 139 };
+  var PRESETS = {
+    prudent:   { h: 1,   v: 30, c: 1, m: 60, n: 0, s: 58, p: 20 },
+    median:    { h: 2,   v: 30, c: 3, m: 60, n: 1, s: 58, p: 40 },
+    optimiste: { h: 3,   v: 30, c: 6, m: 60, n: 2, s: 58, p: 100 }
+  };
+  var S = { plan: "pro", preset: "prudent", vals: Object.assign({}, PRESETS.prudent) };
+  var KEYS = ["h", "v", "c", "m", "n", "s", "p"];
+  var $ = function (id) { return document.getElementById(id); };
+  var eur = function (n) { return Math.round(n).toLocaleString("fr-FR") + " €"; };
+  var signed = function (n) { return (n >= 0 ? "+" : "-") + Math.abs(Math.round(n)).toLocaleString("fr-FR") + " €"; };
+  function rate(n) { return n >= 120 ? 0.9 : n >= 60 ? 0.75 : n >= 25 ? 0.6 : n >= 1 ? 0.5 : 0; }
+  function tierName(n) { return n >= 120 ? "Platine" : n >= 60 ? "Or" : n >= 25 ? "Argent" : n >= 1 ? "Bronze" : "aucun palier"; }
+
+  function calc() {
+    var v = S.vals, hasRappels = S.plan !== "essential";
+    var rappels = hasRappels ? v.c * v.m : 0, noshow = v.n * v.s, parr = v.p * rate(v.p);
+    var cash = rappels + noshow + parr, time = v.h * 4.3 * v.v, cost = PLANS[S.plan];
+    return { rappels: rappels, noshow: noshow, parr: parr, cash: cash, time: time, cost: cost, hasRappels: hasRappels };
+  }
+  function tone(el, solde) { el.className = "result " + (solde >= 0 ? "ok" : (solde > -30 ? "warn" : "bad")); }
+  function render() {
+    var v = S.vals, r = calc();
+    KEYS.forEach(function (k) { $(k).value = v[k]; $(k + "_r").value = v[k]; });
+    document.querySelectorAll("[data-plan]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-plan") === S.plan); });
+    document.querySelectorAll("[data-preset]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-preset") === S.preset); });
+    $("tier").textContent = "Palier " + tierName(v.p) + " : " + String(rate(v.p)).replace(".", ",") + " € par motard et par mois, appliqué à tous vos motards.";
+    $("o_rappels").textContent = r.hasRappels ? eur(r.rappels) : "non inclus (Essentiel)";
+    $("o_noshow").textContent = eur(r.noshow); $("o_parr").textContent = eur(r.parr);
+    $("o_cash").textContent = eur(r.cash); $("o_time").textContent = eur(r.time); $("o_cost").textContent = "-" + eur(r.cost);
+    var sc = r.cash - r.cost, sa = r.cash + r.time - r.cost;
+    $("o_solde_cash").textContent = signed(sc); $("o_solde_all").textContent = signed(sa);
+    tone($("res_cash"), sc); tone($("res_all"), sa);
+    $("o_msg_cash").textContent = sc >= 0 ? "L'abonnement est couvert par de l'argent réel." : "L'argent réel ne couvre pas l'abonnement : le bénéfice repose alors sur le temps gagné.";
+    $("o_msg_all").textContent = sa >= 0 ? "Avec le temps libéré, le bilan est positif." : "Même avec le temps libéré, le bilan est négatif avec ces chiffres.";
+    var need = r.cost - r.cash, be;
+    if (need <= 0) be = "Avec ces chiffres, l'abonnement est déjà couvert sans compter le temps libéré.";
+    else {
+      var hm = need / v.v, hw = hm / 4.3, ent = v.m > 0 && r.hasRappels ? need / v.m : null;
+      be = "Seuil de rentabilité : il manque " + eur(need) + " par mois. Cela représente environ " + (Math.round(hm * 10) / 10).toLocaleString("fr-FR") + " h gagnées par mois (" + (Math.round(hw * 10) / 10).toLocaleString("fr-FR") + " h par semaine)" +
+        (ent !== null ? ", ou environ " + (Math.round(ent * 10) / 10).toLocaleString("fr-FR") + " entretien(s) récupéré(s) par mois en plus." : ".");
+    }
+    $("o_be").textContent = be;
+  }
+  KEYS.forEach(function (k) {
+    function set(val) { var n = Number(val); if (isNaN(n) || n < 0) n = 0; S.vals[k] = n; S.preset = ""; render(); }
+    $(k).addEventListener("change", function (e) { set(e.target.value); });
+    $(k + "_r").addEventListener("input", function (e) { S.vals[k] = Number(e.target.value); S.preset = ""; var r = calc(); $(k).value = S.vals[k]; renderResultOnly(); });
+  });
+  function renderResultOnly() { var keep = document.activeElement; render(); if (keep && keep.id) { var el = $(keep.id); if (el) el.focus(); } }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-plan")) { S.plan = b.getAttribute("data-plan"); render(); }
+    if (b.hasAttribute("data-preset")) { S.preset = b.getAttribute("data-preset"); S.vals = Object.assign({}, PRESETS[S.preset]); render(); }
+  });
+  render();
+})();
+</script>
+
+</body></html>
