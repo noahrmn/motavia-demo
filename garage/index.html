@@ -3,42 +3,42 @@
 <title>Motavia · Prototype garage (démo)</title>
 <meta name="robots" content="index,follow">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=4">
+<link rel="stylesheet" href="../assets/site.css?v=5">
 <script>if(new URLSearchParams(location.search).get("embed")==="1"){document.documentElement.classList.add("is-embed");}</script>
 <style>
 /* Concept : application web d'atelier. Barre latérale à gauche sur grand écran, onglets en bas sur téléphone.
    Clair par défaut (usage en atelier), sombre disponible. Ambre = actions, vert/bleu/gris = niveau de preuve. */
 :root {
-  --bg: #F3F1EC;
-  --surface: #FFFFFF;
-  --surface-2: #F8F6F1;
-  --ink: #15181C;
-  --muted: #5C626B;
+  --bg: #EFEBE4;
+  --surface: #FAF8F4;
+  --surface-2: #F4F1EA;
+  --ink: #141312;
+  --muted: #5C5750;
   --line: #E2DED5;
-  --accent: #FF9F1C;
-  --accent-ink: #9A5800;
-  --on-accent: #15181C;
-  --ok: #1B8A4F;  --ok-bg: #E3F4EA;
-  --info: #2B63C9; --info-bg: #E5EDFB;
-  --neutral: #5C626B; --neutral-bg: #ECEAE4;
-  --warn: #9A5800; --warn-bg: #FFF0D9;
+  --accent: #D7262E;
+  --accent-ink: #B81F26;
+  --on-accent: #141312;
+  --ok: #3B3834;  --ok-bg: #E4E0D8;
+  --info: #4D5257; --info-bg: #E4E7EA;
+  --neutral: #5C5750; --neutral-bg: #ECE8E0;
+  --warn: #3B3834; --warn-bg: #EAE5DC;
   --shadow: 0 1px 2px rgba(21,24,28,.06), 0 4px 14px rgba(21,24,28,.05);
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
-    --accent-ink: #FFB74D;
-    --ok: #4CD08A; --ok-bg: #163A29; --info: #7BA7FF; --info-bg: #1B2B4A;
-    --neutral: #A9AFB7; --neutral-bg: #2B3037; --warn: #FFB74D; --warn-bg: #3A2A12;
+    --bg: #141312; --surface: #1E1C1A; --surface-2: #26231F; --ink: #EEE8DF; --muted: #A39C91; --line: #34302B;
+    --accent-ink: #EEE8DF;
+    --ok: #EEE8DF; --ok-bg: #2B2723; --info: #A39C91; --info-bg: #26231F;
+    --neutral: #A39C91; --neutral-bg: #2E2A26; --warn: #EEE8DF; --warn-bg: #2E2A26;
     --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
-  --accent-ink: #FFB74D;
-  --ok: #4CD08A; --ok-bg: #163A29; --info: #7BA7FF; --info-bg: #1B2B4A;
-  --neutral: #A9AFB7; --neutral-bg: #2B3037; --warn: #FFB74D; --warn-bg: #3A2A12;
+  --bg: #141312; --surface: #1E1C1A; --surface-2: #26231F; --ink: #EEE8DF; --muted: #A39C91; --line: #34302B;
+  --accent-ink: #EEE8DF;
+  --ok: #EEE8DF; --ok-bg: #2B2723; --info: #A39C91; --info-bg: #26231F;
+  --neutral: #A39C91; --neutral-bg: #2E2A26; --warn: #EEE8DF; --warn-bg: #2E2A26;
   --shadow: 0 1px 2px rgba(0,0,0,.4); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -46,7 +46,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font); font-
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .num, .tabular { font-variant-numeric: tabular-nums; }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; }
 h2 { font-size: 1.05rem; font-weight: 700; }
@@ -69,7 +69,7 @@ a.btn.primary { color: var(--on-accent); }
 .nav a:hover { background: var(--surface); color: var(--ink); }
 .nav a[aria-current="page"] { background: var(--ink); color: var(--bg); }
 .nav svg { width: 18px; height: 18px; flex: none; }
-.badge-count { margin-left: auto; font-size: .72rem; background: var(--accent); color: var(--on-accent); border-radius: 99px; padding: 1px 7px; font-weight: 800; }
+.badge-count { margin-left: auto; font-size: .72rem; background: var(--ink); color: var(--bg); border-radius: 99px; padding: 1px 7px; font-weight: 800; }
 .side-foot { display: flex; flex-direction: column; gap: 10px; }
 .theme-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: .85rem; text-align: left; }
 .demo-note { font-size: .78rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
@@ -115,9 +115,9 @@ a.btn.primary { color: var(--on-accent); }
   background: repeating-linear-gradient(to bottom, transparent 0, transparent 55px, var(--line) 55px, var(--line) 56px); }
 .col-head { font-size: .78rem; font-weight: 700; color: var(--muted); padding: 0 0 8px; }
 .appt { position: absolute; left: 4px; right: 4px; border-radius: 10px; padding: 6px 9px; background: var(--surface); border: 1px solid var(--line);
-  border-left: 5px solid var(--accent); text-align: left; overflow: hidden; box-shadow: var(--shadow); }
+  border-left: 5px solid #6E7378; text-align: left; overflow: hidden; box-shadow: var(--shadow); }
 .appt.arrived { border-left-color: var(--ok); }
-.appt[aria-pressed="true"] { outline: 3px solid var(--accent); }
+.appt[aria-pressed="true"] { outline: 3px solid var(--ink); }
 .appt b { display: block; font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .appt span { font-size: .76rem; color: var(--muted); }
 
@@ -144,7 +144,7 @@ a.btn.primary { color: var(--on-accent); }
 /* Formulaires */
 label { font-size: .8rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
 select, input[type="number"], input[type="text"] { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0; }
-input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--ink); }
 .qline { display: grid; grid-template-columns: minmax(0, 1fr) 76px 92px 34px; gap: 8px; align-items: end; }
 .totals { margin-left: auto; width: min(100%, 300px); display: grid; gap: 4px; }
 .totals div { display: flex; justify-content: space-between; }
@@ -159,9 +159,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 /* Parrainage */
 .tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tier { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--surface-2); }
-.tier.on { border-color: var(--accent); background: var(--warn-bg); }
+.tier.on { border-color: var(--ink); background: var(--warn-bg); }
 .meter { height: 12px; border-radius: 99px; background: var(--neutral-bg); overflow: hidden; }
-.meter > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.meter > i { display: block; height: 100%; background: #6E7378; border-radius: 99px; }
 .codebox { font-weight: 800; letter-spacing: .12em; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 .qr { width: 132px; height: 132px; flex: none; background: #fff; padding: 8px; border-radius: 10px; border: 1px solid var(--line); }
 
@@ -193,9 +193,9 @@ td { padding: 10px 8px; border-top: 1px solid var(--line); vertical-align: middl
 @media (max-width: 520px) { .qline { grid-template-columns: minmax(0, 1fr) 64px 80px 32px; } h1 { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: no-preference) { .btn, .nav a, .client-btn { transition: background .15s, border-color .15s, color .15s; } }
 </style>
-<style>.mv-top { background: #0B0D10; }
-.mv-top .mv-nav a { color: #A8AEB6; }
-.mv-top .mv-nav a[aria-current="page"] { color: #F5F3EE; }
+<style>.mv-top { background: #141312; }
+.mv-top .mv-nav a { color: #A39C91; }
+.mv-top .mv-nav a[aria-current="page"] { color: #EEE8DF; }
 h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; font-stretch: 118%; letter-spacing: -.01em; }
 .num, .odo, .price, .kpi .v, .km, .plate, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; }
 </style>
@@ -209,7 +209,7 @@ h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; fo
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <img src="../assets/logo/motavia-symbole-orange.svg" width="34" height="34" alt="">
+      <img src="../assets/logo/motavia-symbole-rouge.svg" width="34" height="34" alt="">
       <div><b>Motavia</b><div class="garage-name">Garage Delmas Moto<br>(exemple)</div></div>
     </div>
     <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
@@ -425,7 +425,7 @@ h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; fo
       if (on) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
     }
     return head("Parrainage", "Vos clients paient leur abonnement Motavia. Vous êtes récompensé chaque mois.", "") +
-      '<div class="stack"><div class="grid g2"><section class="card"><h2>Votre code garage</h2><div class="row" style="margin-top:12px;align-items:center;gap:16px"><svg class="qr" viewBox="-1 -1 23 23" shape-rendering="crispEdges" fill="#15181C" role="img" aria-label="Aperçu du QR code, non fonctionnel dans ce prototype">' + cells + '</svg><div><div class="codebox">DELMAS-4K7Q</div><p class="small muted" style="margin:6px 0 0">À afficher en atelier et à glisser dans vos SMS. Aperçu du QR code, non scannable dans ce prototype.</p></div></div></section>' +
+      '<div class="stack"><div class="grid g2"><section class="card"><h2>Votre code garage</h2><div class="row" style="margin-top:12px;align-items:center;gap:16px"><svg class="qr" viewBox="-1 -1 23 23" shape-rendering="crispEdges" fill="#141312" role="img" aria-label="Aperçu du QR code, non fonctionnel dans ce prototype">' + cells + '</svg><div><div class="codebox">DELMAS-4K7Q</div><p class="small muted" style="margin:6px 0 0">À afficher en atelier et à glisser dans vos SMS. Aperçu du QR code, non scannable dans ce prototype.</p></div></div></section>' +
       '<section class="card"><h2>Vos motards</h2><div class="list" style="margin-top:10px">' + inv + "</div></section></div>" +
       '<section class="card stack"><h2>Simulateur de gains</h2><div><label for="sim">Motards payants amenés : <b class="num" id="simn">' + n + '</b></label><input id="sim" type="range" min="0" max="250" step="1" value="' + n + '" data-a="sim"></div>' +
       '<div id="simout" class="stack"><div class="tiers">' + tiers + '</div><div class="grid g2"><div><div class="eyebrow">Gain mensuel</div><div class="odo">' + eur(gain) + '</div><div class="small muted">' + (t ? "Palier " + t.nom + " : " + String(taux).replace(".", ",") + " € x " + n + " motards" : "Aucun motard payant pour l'instant") + '</div></div><div><div class="eyebrow">Abonnement Pro couvert</div><div class="odo">' + couv + ' %</div><div class="meter" aria-hidden="true" style="margin-top:8px"><i style="width:' + couv + '%"></i></div><div class="small muted" style="margin-top:6px">' + (net > 0 ? "Vous gagnez " + eur(net) + " de plus que votre abonnement." : "Il reste " + eur(-net) + " à votre charge.") + "</div></div></div></div>" +

@@ -3,32 +3,32 @@
 <title>Motavia · Calculateur de rentabilité (démo)</title>
 <meta name="robots" content="index,follow">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=4">
+<link rel="stylesheet" href="../assets/site.css?v=5">
 <script>if(new URLSearchParams(location.search).get("embed")==="1"){document.documentElement.classList.add("is-embed");}</script>
 <style>
 /* Concept : outil de discussion à poser sur la table, sur tablette. Le garagiste règle ses propres chiffres,
    le résultat sépare l'argent réel du temps gagné. Même identité que le prototype garage (clair par défaut). */
 :root {
-  --bg: #F3F1EC; --surface: #FFFFFF; --surface-2: #F8F6F1; --ink: #15181C; --muted: #5C626B; --line: #E2DED5;
-  --accent: #FF9F1C; --accent-ink: #9A5800; --on-accent: #15181C;
-  --ok: #1B8A4F; --ok-bg: #E3F4EA; --warn: #9A5800; --warn-bg: #FFF0D9; --bad: #B3261E; --bad-bg: #FCE8E6;
+  --bg: #EFEBE4; --surface: #FAF8F4; --surface-2: #F4F1EA; --ink: #141312; --muted: #5C5750; --line: #E2DED5;
+  --accent: #D7262E; --accent-ink: #B81F26; --on-accent: #FFF4EF;
+  --ok: #3B3834; --ok-bg: #E4E0D8; --warn: #3B3834; --warn-bg: #EAE5DC; --bad: #FFF4EF; --bad-bg: #8E1B1F;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
-    --accent-ink: #FFB74D; --ok: #4CD08A; --ok-bg: #163A29; --warn: #FFB74D; --warn-bg: #3A2A12; --bad: #FF8A80; --bad-bg: #3F1D1B; color-scheme: dark;
+    --bg: #141312; --surface: #1E1C1A; --surface-2: #26231F; --ink: #EEE8DF; --muted: #A39C91; --line: #34302B;
+    --accent-ink: #EEE8DF; --ok: #EEE8DF; --ok-bg: #2B2723; --warn: #EEE8DF; --warn-bg: #2E2A26; --bad: #FFF4EF; --bad-bg: #8E1B1F; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
-  --accent-ink: #FFB74D; --ok: #4CD08A; --ok-bg: #163A29; --warn: #FFB74D; --warn-bg: #3A2A12; --bad: #FF8A80; --bad-bg: #3F1D1B; color-scheme: dark;
+  --bg: #141312; --surface: #1E1C1A; --surface-2: #26231F; --ink: #EEE8DF; --muted: #A39C91; --line: #34302B;
+  --accent-ink: #EEE8DF; --ok: #EEE8DF; --ok-bg: #2B2723; --warn: #EEE8DF; --warn-bg: #2E2A26; --bad: #FFF4EF; --bad-bg: #8E1B1F; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; margin: 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.05rem; font-weight: 700; margin: 0; }
 .wrap { max-width: 1000px; margin: 0 auto; padding-block: 18px 40px; display: flex; flex-direction: column; gap: 16px; }
@@ -46,7 +46,7 @@ label { font-size: .86rem; font-weight: 700; display: block; margin-bottom: 4px;
 .field { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .field:last-of-type { border-bottom: 0; padding-bottom: 0; }
 .inputs { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; align-items: center; }
-input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--ink); }
 input[type="number"] { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; width: 100%; font-variant-numeric: tabular-nums; text-align: right; }
 .hint { font-size: .8rem; color: var(--muted); }
 .line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
@@ -57,12 +57,12 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--surfa
 .pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.warn { background: var(--warn-bg); color: var(--warn); } .pill.bad { background: var(--bad-bg); color: var(--bad); }
 .result { border-radius: 12px; padding: 14px; }
 .result.ok { background: var(--ok-bg); } .result.warn { background: var(--warn-bg); } .result.bad { background: var(--bad-bg); }
-.note { border-left: 3px solid var(--accent); background: var(--surface-2); padding: 10px 12px; border-radius: 0 10px 10px 0; font-size: .88rem; }
+.note { border-left: 3px solid #6E7378; background: var(--surface-2); padding: 10px 12px; border-radius: 0 10px 10px 0; font-size: .88rem; }
 @media (max-width: 800px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
-<style>.mv-top { background: #0B0D10; }
-.mv-top .mv-nav a { color: #A8AEB6; }
-.mv-top .mv-nav a[aria-current="page"] { color: #F5F3EE; }
+<style>.mv-top { background: #141312; }
+.mv-top .mv-nav a { color: #A39C91; }
+.mv-top .mv-nav a[aria-current="page"] { color: #EEE8DF; }
 h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; font-stretch: 118%; letter-spacing: -.01em; }
 .num, .odo, .price, .kpi .v, .km, .plate, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; }
 </style>
@@ -76,7 +76,7 @@ h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; fo
 <div class="wrap">
   <div class="head">
     <div class="brand">
-      <img src="../assets/logo/motavia-symbole-orange.svg" width="34" height="34" alt="">
+      <img src="../assets/logo/motavia-symbole-rouge.svg" width="34" height="34" alt="">
       Motavia · Calculateur de rentabilité
     </div>
     <div class="row" role="group" aria-label="Scénarios de départ">

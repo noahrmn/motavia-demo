@@ -3,40 +3,40 @@
 <title>Motavia · Prototype motard (démo)</title>
 <meta name="robots" content="index,follow">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=4">
+<link rel="stylesheet" href="../assets/site.css?v=5">
 <script>if(new URLSearchParams(location.search).get("embed")==="1"){document.documentElement.classList.add("is-embed");}</script>
 <style>
 /* Concept : application mobile, une colonne centrée. Sombre par défaut (usage le soir, à l'extérieur), clair disponible.
    Ambre = action, vert / bleu / gris = niveau de preuve de chaque entrée d'historique. Compteur façon odomètre. */
 :root {
-  --bg: #15181C; --surface: #1F2328; --surface-2: #262B31; --ink: #F5F3EE; --muted: #9AA0A8; --line: #2F353C;
-  --accent: #FF9F1C; --accent-ink: #FFB74D; --on-accent: #15181C;
-  --ok: #4CD08A; --ok-bg: #163A29; --ok-fill: #2FBF71;
-  --info: #7BA7FF; --info-bg: #1B2B4A; --info-fill: #4C8DFF;
-  --neutral: #A9AFB7; --neutral-bg: #2B3037; --neutral-fill: #8A9099;
-  --warn: #FFB74D; --warn-bg: #3A2A12; --danger: #FF8A80; --danger-bg: #3F1D1B;
+  --bg: #141312; --surface: #1E1C1A; --surface-2: #26231F; --ink: #EEE8DF; --muted: #A39C91; --line: #34302B;
+  --accent: #D7262E; --accent-ink: #EEE8DF; --on-accent: #FFF4EF;
+  --ok: #EEE8DF; --ok-bg: #2B2723; --ok-fill: #6E7378;
+  --info: #A39C91; --info-bg: #26231F; --info-fill: #6E7378;
+  --neutral: #A39C91; --neutral-bg: #2E2A26; --neutral-fill: #9A9389;
+  --warn: #EEE8DF; --warn-bg: #2E2A26; --danger: #FFF4EF; --danger-bg: #8E1B1F;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #F3F1EC; --surface: #FFFFFF; --surface-2: #F8F6F1; --ink: #15181C; --muted: #5C626B; --line: #E2DED5;
-    --accent-ink: #9A5800;
-    --ok: #1B8A4F; --ok-bg: #E3F4EA; --info: #2B63C9; --info-bg: #E5EDFB; --neutral: #5C626B; --neutral-bg: #ECEAE4;
-    --warn: #9A5800; --warn-bg: #FFF0D9; --danger: #B3261E; --danger-bg: #FCE8E6; color-scheme: light;
+    --bg: #EFEBE4; --surface: #FAF8F4; --surface-2: #F4F1EA; --ink: #141312; --muted: #5C5750; --line: #E2DED5;
+    --accent-ink: #B81F26;
+    --ok: #3B3834; --ok-bg: #E4E0D8; --info: #4D5257; --info-bg: #E4E7EA; --neutral: #5C5750; --neutral-bg: #ECE8E0;
+    --warn: #3B3834; --warn-bg: #EAE5DC; --danger: #FFF4EF; --danger-bg: #8E1B1F; color-scheme: light;
   }
 }
 :root[data-theme="light"] {
-  --bg: #F3F1EC; --surface: #FFFFFF; --surface-2: #F8F6F1; --ink: #15181C; --muted: #5C626B; --line: #E2DED5;
-  --accent-ink: #9A5800;
-  --ok: #1B8A4F; --ok-bg: #E3F4EA; --info: #2B63C9; --info-bg: #E5EDFB; --neutral: #5C626B; --neutral-bg: #ECEAE4;
-  --warn: #9A5800; --warn-bg: #FFF0D9; --danger: #B3261E; --danger-bg: #FCE8E6; color-scheme: light;
+  --bg: #EFEBE4; --surface: #FAF8F4; --surface-2: #F4F1EA; --ink: #141312; --muted: #5C5750; --line: #E2DED5;
+  --accent-ink: #B81F26;
+  --ok: #3B3834; --ok-bg: #E4E0D8; --info: #4D5257; --info-bg: #E4E7EA; --neutral: #5C5750; --neutral-bg: #ECE8E0;
+  --warn: #3B3834; --warn-bg: #EAE5DC; --danger: #FFF4EF; --danger-bg: #8E1B1F; color-scheme: light;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.45; margin: 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 a { color: var(--accent-ink); font-weight: 600; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
@@ -81,7 +81,7 @@ h3 { font-size: .95rem; font-weight: 700; }
 .legend b { color: var(--ink); }
 .meter { height: 10px; border-radius: 99px; background: var(--neutral-bg); overflow: hidden; }
 .meter > i { display: block; height: 100%; border-radius: 99px; background: var(--ok-fill); }
-.meter.warn > i { background: var(--accent); } .meter.danger > i { background: #E5574B; }
+.meter.warn > i { background: #A39C91; } .meter.danger > i { background: #8E1B1F; }
 
 .item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
 .item:first-child { border-top: 0; padding-top: 0; } .item .grow { flex: 1; min-width: 0; }
@@ -105,7 +105,7 @@ select, input[type="number"], input[type="text"] { font: inherit; color: var(--i
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .step { text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
 .step i { display: block; height: 8px; border-radius: 99px; background: var(--neutral-bg); margin-bottom: 6px; }
-.step.on { color: var(--ink); } .step.on i { background: var(--accent); }
+.step.on { color: var(--ink); } .step.on i { background: var(--ink); }
 .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .photo { aspect-ratio: 4/3; border-radius: 10px; background: linear-gradient(135deg, var(--surface-2), var(--line)); display: grid; place-items: center; font-size: .72rem; color: var(--muted); font-weight: 700; }
 
@@ -116,7 +116,7 @@ select, input[type="number"], input[type="text"] { font: inherit; color: var(--i
 .linkbox { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-weight: 700; word-break: break-all; font-variant-numeric: tabular-nums; }
 .plans { display: grid; gap: 10px; }
 .plan { text-align: left; border: 2px solid var(--line); background: var(--surface-2); border-radius: 14px; padding: 14px; width: 100%; }
-.plan[aria-pressed="true"] { border-color: var(--accent); background: var(--warn-bg); }
+.plan[aria-pressed="true"] { border-color: var(--ink); background: var(--warn-bg); }
 .price { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .strike { text-decoration: line-through; color: var(--muted); font-weight: 600; font-size: .9rem; margin-left: 6px; }
 
@@ -125,15 +125,15 @@ select, input[type="number"], input[type="text"] { font: inherit; color: var(--i
 .tabs a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: .68rem; font-weight: 700; padding: 6px 2px; border-radius: 10px; position: relative; }
 .tabs a[aria-current="page"] { color: var(--accent-ink); }
 .tabs svg { width: 22px; height: 22px; }
-.tabs .pip { position: absolute; top: 2px; right: 22%; min-width: 16px; height: 16px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .66rem; display: grid; place-items: center; padding: 0 4px; }
+.tabs .pip { position: absolute; top: 2px; right: 22%; min-width: 16px; height: 16px; border-radius: 99px; background: var(--ink); color: var(--bg); font-size: .66rem; display: grid; place-items: center; padding: 0 4px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; width: max-content; max-width: min(92vw, 440px); font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,.35); z-index: 30; }
 .toast[hidden] { display: none; }
 .demo { font-size: .78rem; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .btn, .meter > i, .proofbar i { transition: background .15s, width .4s; } }
 </style>
-<style>.mv-top { background: #0B0D10; }
-.mv-top .mv-nav a { color: #A8AEB6; }
-.mv-top .mv-nav a[aria-current="page"] { color: #F5F3EE; }
+<style>.mv-top { background: #141312; }
+.mv-top .mv-nav a { color: #A39C91; }
+.mv-top .mv-nav a[aria-current="page"] { color: #EEE8DF; }
 h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; font-stretch: 118%; letter-spacing: -.01em; }
 .num, .odo, .price, .kpi .v, .km, .plate, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; }
 /* Mode intégré : pas de ligne de liste sous la barre d'onglets */ .is-embed section.card:last-child > div:nth-child(n+3){display:none}</style>
@@ -147,7 +147,7 @@ h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; fo
 <div class="app">
   <header class="top">
     <div class="brand">
-      <img src="../assets/logo/motavia-symbole-orange.svg" width="34" height="34" alt="">
+      <img src="../assets/logo/motavia-symbole-rouge.svg" width="34" height="34" alt="">
       Motavia
     </div>
     <div class="tools"><a class="icon-btn" href="#abonnement" style="text-decoration:none;color:var(--ink)">Abonnement</a><button class="icon-btn" id="themeBtn" type="button">Thème clair</button></div>
@@ -224,7 +224,7 @@ h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; fo
   V.accueil = function () {
     var urg = rappels.filter(function (r) { return r.on; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3);
     var c = counts(), pct = Math.round(c.v / hist.length * 100);
-    var ban = S.devis.statut === "À valider" ? '<a href="#garage" style="text-decoration:none"><div class="card" style="border-color:var(--accent)"><div class="row between"><div><b>Devis à valider</b><div class="small muted">Garage Delmas Moto · ' + eur(ttc(S.devis).ttc) + '</div></div><span class="chip warn">À valider</span></div></div></a>' : "";
+    var ban = S.devis.statut === "À valider" ? '<a href="#garage" style="text-decoration:none"><div class="card" style="border-color:#6E7378"><div class="row between"><div><b>Devis à valider</b><div class="small muted">Garage Delmas Moto · ' + eur(ttc(S.devis).ttc) + '</div></div><span class="chip warn">À valider</span></div></div></a>' : "";
     return '<section class="card stack"><div class="row between"><div><h1>' + esc(moto.nom) + '</h1><div class="small muted">' + moto.an + " · " + moto.plaque + '</div></div><span class="chip ok"><i class="dot"></i>Garage connecté</span></div>' + '<div>' + odo(moto.km) + '</div>' +
       '<div class="row"><button class="btn primary" data-a="aller" data-r="historique" type="button">Ajouter une intervention</button><button class="btn" data-a="aller" data-r="garage" type="button">Prendre rendez-vous</button></div></section>' + ban +
       '<section class="card stack"><div class="row between"><h2>Mon dossier</h2><span class="chip ' + (pct >= 60 ? "ok" : "warn") + '">' + pct + " % validé garage</span></div>" + proofBar() + '<p class="small muted" style="margin:0">Plus votre dossier est validé par des garages, plus votre moto se revend facilement. <a href="#revente">Voir le rapport de revente</a></p></section>' +
@@ -257,7 +257,7 @@ h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; fo
 
   V.garage = function () {
     var d = S.devis, t = ttc(d), et = ETAPES.map(function (e, i) { return '<div class="step ' + (i <= S.etape ? "on" : "") + '"><i></i>' + e + "</div>"; }).join("");
-    var dev = d.statut === "À valider" ? '<section class="card stack" style="border-color:var(--accent)"><div class="row between"><h2>Devis à valider</h2><span class="chip warn">À valider</span></div><div class="small muted">' + d.n + " · " + esc(d.titre) + "</div>" +
+    var dev = d.statut === "À valider" ? '<section class="card stack" style="border-color:#6E7378"><div class="row between"><h2>Devis à valider</h2><span class="chip warn">À valider</span></div><div class="small muted">' + d.n + " · " + esc(d.titre) + "</div>" +
       d.lignes.map(function (l) { return '<div class="row between"><span>' + esc(l[0]) + '</span><b class="num">' + eur(l[1]) + "</b></div>"; }).join("") +
       '<div class="row between" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Total TTC (TVA 20 %)</span><b class="num" style="font-size:1.2rem">' + eur(t.ttc) + '</b></div><div class="row"><button class="btn primary" type="button" data-a="devis-ok">Accepter</button><button class="btn danger" type="button" data-a="devis-ko">Refuser</button></div></section>' :
       '<section class="card"><div class="row between"><div><b>Devis ' + d.n + "</b><div class=\"small muted\">" + esc(d.titre) + " · " + eur(t.ttc) + '</div></div><span class="chip ' + (d.statut === "Accepté" ? "ok" : "danger") + '">' + d.statut + "</span></div></section>";
@@ -274,7 +274,7 @@ h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; fo
     var lien = S.lien ? '<div class="stack"><div class="linkbox">' + S.lien.url + '</div><div class="small muted">' + (S.lien.rev ? "Lien révoqué : l'acheteur n'a plus accès." : "Valable 30 jours, lecture seule, révocable.") + '</div><div class="row">' + (S.lien.rev ? "" : '<button class="btn sm primary" type="button" data-a="copier">Copier le lien</button><button class="btn sm danger" type="button" data-a="revoquer">Révoquer</button>') + '<button class="btn sm" type="button" data-a="nouveau-lien">Nouveau lien</button></div></div>' :
       '<button class="btn primary full" type="button" data-a="nouveau-lien">Créer un lien de partage</button>';
     return "<h1>Rapport de revente</h1><p class=\"muted\" style=\"margin:0\">Ce que verra l'acheteur de votre " + esc(moto.nom) + ".</p>" +
-      '<section class="cert"><div class="row between" style="flex-wrap:nowrap"><div><div class="eyebrow">Rapport d\'historique Motavia</div><h2 style="margin-top:4px">' + esc(moto.nom) + " · " + moto.an + '</h2></div><svg class="stamp" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" fill="none" stroke="#FF9F1C" stroke-width="3"/><path d="M15 36V16l11 12 11-12v20" fill="none" stroke="#FF9F1C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><hr>' +
+      '<section class="cert"><div class="row between" style="flex-wrap:nowrap"><div><div class="eyebrow">Rapport d\'historique Motavia</div><h2 style="margin-top:4px">' + esc(moto.nom) + " · " + moto.an + '</h2></div><svg class="stamp" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" fill="none" stroke="#D7262E" stroke-width="3"/><path d="M15 36V16l11 12 11-12v20" fill="none" stroke="#D7262E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><hr>' +
       '<dl class="kv"><dt>Plaque</dt><dd>' + moto.plaque + "</dd><dt>Compteur</dt><dd class=\"num\">" + kmf(moto.km) + "</dd><dt>Entretiens</dt><dd>" + tot + "</dd><dt>Dépenses d'entretien</dt><dd class=\"num\">" + eur(sum) + "</dd></dl><hr>" +
       '<div><div class="row between" style="margin-bottom:8px"><b>Niveau de preuve</b><span class="chip ' + (pct >= 60 ? "ok" : "warn") + '">' + pct + " % validé garage</span></div>" + proofBar() + "</div><hr><div class=\"eyebrow\">Détail</div>" + tlHtml(hist.slice(0, 3)) + '<div class="small muted">' + (tot - 3) + " autres entrées dans le rapport complet.</div></section>" +
       '<section class="card stack"><h2>Partager avec un acheteur</h2>' + lien + '<p class="small muted" style="margin:0">Dans l\'application réelle, le PDF est aussi téléchargeable. Le rapport à l\'unité coûte ' + eur(9.9) + ", ou 2 par an avec le forfait Plus.</p></section>";
