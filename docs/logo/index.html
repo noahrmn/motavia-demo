@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motavia · Trois concepts de logo</title>
+<meta name="robots" content="noindex">
+<style>
+:root { --bg0:#0B0D10; --bg1:#15181C; --bg2:#1F2328; --line:#2F353C; --ink:#F5F3EE; --ink2:#A8AEB6; --ink3:#7A818A; --accent:#FF9F1C; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg0); color:var(--ink); font-family: "Manrope", system-ui, sans-serif; line-height:1.6; padding: 0 16px; }
+@font-face { font-family:"Sora"; font-weight:800; src:url("../../assets/fonts/sora-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family:"Manrope"; font-weight:400; src:url("../../assets/fonts/manrope-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family:"Manrope"; font-weight:700; src:url("../../assets/fonts/manrope-latin-700-normal.woff2") format("woff2"); }
+h1, h2 { font-family:"Sora", system-ui, sans-serif; font-weight:800; letter-spacing:-.03em; line-height:1.05; margin:0; }
+main { max-width: 1200px; margin: 0 auto; padding: 56px 0 80px; }
+.eyebrow { font-size:.8125rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
+.lead { color:var(--ink2); max-width: 64ch; margin-top:16px; font-size:1.1rem; }
+.grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:24px; margin-top:48px; }
+@media (max-width: 960px) { .grid { grid-template-columns: minmax(0,1fr); } }
+.card { background:var(--bg2); border:1px solid var(--line); border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:16px; }
+.card h2 { font-size:1.5rem; }
+.card p { margin:0; color:var(--ink2); font-size:.95rem; }
+.tile { display:grid; place-items:center; border-radius:16px; background:var(--bg0); border:1px solid var(--line); aspect-ratio: 1; }
+.tile img { width: 58%; height:auto; }
+.row { border-radius:16px; display:grid; place-items:center; padding:20px; min-height:120px; }
+.row img { max-width:100%; height:auto; }
+.r-dark { background:#0B0D10; border:1px solid var(--line); }
+.r-light { background:#F5F3EE; }
+.r-mono { background:#FFFFFF; border:1px solid var(--line); }
+.mini { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+.mini .tile { aspect-ratio:auto; padding:16px; }
+.mini .tile.light { background:#F5F3EE; }
+.mini img { width:64px; }
+.files { font-size:.8125rem; color:var(--ink3); }
+.files a { color:var(--ink2); }
+.reco { margin-top:56px; padding:28px; border-radius:24px; background:linear-gradient(120deg, rgba(255,159,28,.16), rgba(255,159,28,0) 60%), var(--bg2); border:1px solid #3A3328; }
+.reco p { color:var(--ink2); margin:12px 0 0; max-width: 70ch; }
+.reco b { color: var(--ink); }
+.badge { display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#111; background:var(--accent); padding:4px 10px; border-radius:999px; }
+</style>
+</head><body>
+<main>
+  <p class="eyebrow">Identité visuelle · exploration</p>
+  <h1 style="font-size:clamp(2.2rem,5vw,3.6rem);margin-top:12px">Trois concepts de logo</h1>
+  <p class="lead">Chaque concept décline le symbole seul, le mot-symbole « Motavia » (lettrage Sora 800 converti en tracés, crénage ajusté), une version sur fond sombre, une version sur fond clair et une version monochrome. Tous les fichiers sont des SVG autonomes, sans police à installer.</p>
+
+  <div class="grid">
+
+    <article class="card">
+      <span class="badge" style="align-self:flex-start;background:transparent;color:var(--accent);border:1px solid #3A3328">Concept A</span>
+      <h2>Horizon</h2>
+      <p>Le M se pose sur une ligne d'horizon. Lecture immédiate d'une route qui s'ouvre, et du mouvement vers l'avant. Le point ambre marque l'arrivée sur le tracé.</p>
+      <div class="tile"><img src="concept-A-symbole.svg" alt="Symbole concept A"></div>
+      <div class="row r-dark"><img src="concept-A-lockup-sombre.svg" alt="Mot-symbole A sur fond sombre" width="440"></div>
+      <div class="row r-light"><img src="concept-A-lockup-clair.svg" alt="Mot-symbole A sur fond clair" width="440"></div>
+      <div class="row r-mono"><img src="concept-A-lockup-mono.svg" alt="Mot-symbole A monochrome" width="440"></div>
+      <div class="mini">
+        <div class="tile"><img src="concept-A-symbole-mono-sombre.svg" alt="Symbole A monochrome sur fond sombre"></div>
+        <div class="tile light"><img src="concept-A-symbole-mono.svg" alt="Symbole A monochrome sur fond clair"></div>
+      </div>
+      <p class="files">Fichiers : concept-A-symbole.svg · concept-A-symbole-mono.svg · concept-A-lockup-sombre.svg · concept-A-lockup-clair.svg · concept-A-lockup-mono.svg</p>
+    </article>
+
+    <article class="card">
+      <span class="badge" style="align-self:flex-start;background:transparent;color:var(--accent);border:1px solid #3A3328">Concept B</span>
+      <h2>Réservoir</h2>
+      <p>Une silhouette de réservoir de moto, avec le M découpé dedans. Forme reconnaissable tout de suite par un motard, et qui tient bien en pictogramme d'application.</p>
+      <div class="tile"><img src="concept-B-symbole.svg" alt="Symbole concept B"></div>
+      <div class="row r-dark"><img src="concept-B-lockup-sombre.svg" alt="Mot-symbole B sur fond sombre" width="440"></div>
+      <div class="row r-light"><img src="concept-B-lockup-clair.svg" alt="Mot-symbole B sur fond clair" width="440"></div>
+      <div class="row r-mono"><img src="concept-B-lockup-mono.svg" alt="Mot-symbole B monochrome" width="440"></div>
+      <div class="mini">
+        <div class="tile"><img src="concept-B-symbole-mono-sombre.svg" alt="Symbole B monochrome sur fond sombre"></div>
+        <div class="tile light"><img src="concept-B-symbole-mono.svg" alt="Symbole B monochrome sur fond clair"></div>
+      </div>
+      <p class="files">Fichiers : concept-B-symbole.svg · concept-B-symbole-mono.svg · concept-B-lockup-sombre.svg · concept-B-lockup-clair.svg · concept-B-lockup-mono.svg</p>
+    </article>
+
+    <article class="card">
+      <span class="badge" style="align-self:flex-start;background:transparent;color:var(--accent);border:1px solid #3A3328">Concept C</span>
+      <h2>Compteur</h2>
+      <p>Un cadran de compteur à 270° et son aiguille, avec un M géométrique dans le bas du cadran. Clin d'œil direct au tableau de bord et au kilométrage, donc à l'historique de la moto.</p>
+      <div class="tile"><img src="concept-C-symbole.svg" alt="Symbole concept C"></div>
+      <div class="row r-dark"><img src="concept-C-lockup-sombre.svg" alt="Mot-symbole C sur fond sombre" width="440"></div>
+      <div class="row r-light"><img src="concept-C-lockup-clair.svg" alt="Mot-symbole C sur fond clair" width="440"></div>
+      <div class="row r-mono"><img src="concept-C-lockup-mono.svg" alt="Mot-symbole C monochrome" width="440"></div>
+      <div class="mini">
+        <div class="tile"><img src="concept-C-symbole-mono-sombre.svg" alt="Symbole C monochrome sur fond sombre"></div>
+        <div class="tile light"><img src="concept-C-symbole-mono.svg" alt="Symbole C monochrome sur fond clair"></div>
+      </div>
+      <p class="files">Fichiers : concept-C-symbole.svg · concept-C-symbole-mono.svg · concept-C-lockup-sombre.svg · concept-C-lockup-clair.svg · concept-C-lockup-mono.svg</p>
+    </article>
+
+  </div>
+
+  <section class="reco" id="reco">
+    <span class="eyebrow">Recommandation</span>
+    <h2 style="font-size:1.8rem;margin-top:10px">Retenir le concept B, « Réservoir »</h2>
+    <p>C'est la forme la plus immédiatement liée à la moto, et elle reste lisible à 32 pixels. Le M est découpé dans la silhouette, donc la version monochrome et les fonds sombres ou clairs fonctionnent sans bord ni fond ajouté. Le concept A est élégant mais plus abstrait ; le concept C est plus fin mais se perd en petit. Le symbole du concept B est appliqué sur le site, en favicon et en image de partage.</p>
+  </section>
+</main>
+</body></html>

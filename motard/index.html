@@ -131,9 +131,10 @@ select, input[type="number"], input[type="text"] { font: inherit; color: var(--i
 .demo { font-size: .78rem; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .btn, .meter > i, .proofbar i { transition: background .15s, width .4s; } }
 </style>
+<style>/* Mode intégré : pas de ligne de liste sous la barre d'onglets */ .is-embed section.card:last-child > div:nth-child(n+3){display:none}</style>
 </head><body>
 <header class="mv-top"><div class="mv-top-in">
-<a class="mv-brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="32" height="32">Motavia</a>
+<a class="mv-brand" href="../index.html"><img src="../assets/logo.svg?v=2" alt="" width="32" height="32">Motavia</a>
 <nav class="mv-nav" aria-label="Navigation"><a href="../index.html">Accueil</a><a href="../garage/index.html">Garage</a><a href="../motard/index.html" aria-current="page">Motard</a><a href="../calculateur/index.html">Calculateur</a></nav></div></header>
 <div class="mv-demo">Démo, données fictives <span>· le prototype n'est pas un produit fini</span></div>
 
