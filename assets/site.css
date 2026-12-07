@@ -98,3 +98,12 @@ a { color: var(--mv-ink); }
   .mv-section { padding: var(--mv-s8) 0; }
 }
 @view-transition { navigation: auto; }
+
+/* Mode intégré (?embed=1) : seule l'application est affichée */
+.is-embed .mv-top, .is-embed .mv-demo { display: none !important; }
+.is-embed body { padding-left: 0; padding-right: 0; }
+/* Maquettes : fond de l'application, fondu une fois chargées */
+.screen-fit, .device, .device-tab, .device-phone { background: #0B0D10; }
+.screen-fit iframe { opacity: 0; transition: opacity .6s var(--mv-ease); background: #0B0D10; color-scheme: dark; }
+.screen-fit iframe.ld { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .screen-fit iframe { opacity: 1 !important; transition: none !important; } }
