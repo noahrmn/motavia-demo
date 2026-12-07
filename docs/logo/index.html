@@ -1,100 +1,118 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motavia · Trois concepts de logo</title>
+<title>Motavia · Logo</title>
 <meta name="robots" content="noindex">
 <style>
-:root { --bg0:#0B0D10; --bg1:#15181C; --bg2:#1F2328; --line:#2F353C; --ink:#F5F3EE; --ink2:#A8AEB6; --ink3:#7A818A; --accent:#FF9F1C; }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg0); color:var(--ink); font-family: "Manrope", system-ui, sans-serif; line-height:1.6; padding: 0 16px; }
-@font-face { font-family:"Sora"; font-weight:800; src:url("../../assets/fonts/sora-latin-800-normal.woff2") format("woff2"); }
-@font-face { font-family:"Manrope"; font-weight:400; src:url("../../assets/fonts/manrope-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family:"Manrope"; font-weight:700; src:url("../../assets/fonts/manrope-latin-700-normal.woff2") format("woff2"); }
-h1, h2 { font-family:"Sora", system-ui, sans-serif; font-weight:800; letter-spacing:-.03em; line-height:1.05; margin:0; }
-main { max-width: 1200px; margin: 0 auto; padding: 56px 0 80px; }
-.eyebrow { font-size:.8125rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
-.lead { color:var(--ink2); max-width: 64ch; margin-top:16px; font-size:1.1rem; }
-.grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:24px; margin-top:48px; }
-@media (max-width: 960px) { .grid { grid-template-columns: minmax(0,1fr); } }
-.card { background:var(--bg2); border:1px solid var(--line); border-radius:24px; padding:24px; display:flex; flex-direction:column; gap:16px; }
-.card h2 { font-size:1.5rem; }
-.card p { margin:0; color:var(--ink2); font-size:.95rem; }
-.tile { display:grid; place-items:center; border-radius:16px; background:var(--bg0); border:1px solid var(--line); aspect-ratio: 1; }
-.tile img { width: 58%; height:auto; }
-.row { border-radius:16px; display:grid; place-items:center; padding:20px; min-height:120px; }
-.row img { max-width:100%; height:auto; }
-.r-dark { background:#0B0D10; border:1px solid var(--line); }
-.r-light { background:#F5F3EE; }
-.r-mono { background:#FFFFFF; border:1px solid var(--line); }
-.mini { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
-.mini .tile { aspect-ratio:auto; padding:16px; }
-.mini .tile.light { background:#F5F3EE; }
-.mini img { width:64px; }
-.files { font-size:.8125rem; color:var(--ink3); }
-.files a { color:var(--ink2); }
-.reco { margin-top:56px; padding:28px; border-radius:24px; background:linear-gradient(120deg, rgba(255,159,28,.16), rgba(255,159,28,0) 60%), var(--bg2); border:1px solid #3A3328; }
-.reco p { color:var(--ink2); margin:12px 0 0; max-width: 70ch; }
-.reco b { color: var(--ink); }
-.badge { display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#111; background:var(--accent); padding:4px 10px; border-radius:999px; }
+@font-face { font-family:"Archivo"; font-style:normal; font-weight:100 900; font-stretch:62% 125%; src:url("../../assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+@font-face { font-family:"IBM Plex Sans"; font-weight:400; src:url("../../assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family:"IBM Plex Sans"; font-weight:600; src:url("../../assets/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family:"IBM Plex Mono"; font-weight:500; src:url("../../assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+:root { --bg0:#0B0D10; --bg2:#1F2328; --line:#2F353C; --ink:#F5F3EE; --ink2:#A8AEB6; --ink3:#7A818A; --accent:#FF9F1C; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg0); color:var(--ink); font-family:"IBM Plex Sans", system-ui, sans-serif; line-height:1.55; padding:0 20px; }
+h1, h2 { font-family:"Archivo", system-ui, sans-serif; font-weight:900; font-stretch:118%; letter-spacing:-.01em; line-height:1; margin:0; text-transform:uppercase; }
+main { max-width:1200px; margin:0 auto; padding:56px 0 90px; }
+.mono { font-family:"IBM Plex Mono", ui-monospace, monospace; font-weight:500; }
+.lead { color:var(--ink2); max-width:66ch; margin-top:18px; }
+.hero-logo { margin-top:48px; border:1px solid var(--line); border-radius:4px; background:var(--bg0); padding:56px; display:grid; place-items:center; }
+.hero-logo img { width:min(680px, 100%); height:auto; }
+.grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin-top:18px; }
+.cell { border:1px solid var(--line); border-radius:4px; padding:28px; display:grid; place-items:center; min-height:150px; }
+.cell.dark { background:#0B0D10; }
+.cell.light { background:#F5F3EE; }
+.cell.mid { background:#1F2328; }
+.cell img { max-width:100%; height:auto; }
+.cell .small { height:44px; width:auto; }
+.label { font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink3); letter-spacing:.02em; margin-top:10px; justify-self:start; align-self:end; width:100%; }
+.sec { margin-top:72px; }
+.sec h2 { font-size:clamp(1.6rem,3.4vw,2.4rem); }
+.sec p { color:var(--ink2); max-width:70ch; margin:14px 0 0; }
+.sizes { display:flex; align-items:flex-end; gap:28px; flex-wrap:wrap; border:1px solid var(--line); border-radius:4px; padding:28px; }
+.sizes figure { margin:0; display:grid; justify-items:start; gap:8px; color:var(--ink3); font-family:"IBM Plex Mono", monospace; font-size:12px; }
+.sizes img { display:block; }
+.rules { margin:18px 0 0; padding:0; list-style:none; display:grid; gap:10px; color:var(--ink2); }
+.rules li::before { content:"— "; color:var(--accent); font-family:"IBM Plex Mono", monospace; }
+.abandon { margin-top:96px; border-top:1px solid var(--line); padding-top:40px; }
+.abandon > p.note { color:var(--ink3); font-size:.95rem; }
+.old { margin-top:28px; border:1px dashed #3A4048; border-radius:4px; padding:24px; opacity:.85; }
+.old h3 { font-family:"Archivo"; font-stretch:118%; font-weight:800; font-size:1.2rem; margin:0; text-transform:uppercase; }
+.badge { display:inline-block; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink3); border:1px solid #3A4048; border-radius:3px; padding:2px 8px; margin-left:10px; vertical-align:middle; }
+.old-row { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin-top:16px; }
+.old-row div { border-radius:4px; padding:18px; display:grid; place-items:center; min-height:100px; }
+.old-row .dk { background:#0B0D10; border:1px solid var(--line); }
+.old-row .lt { background:#F5F3EE; }
+.old-row img { max-width:100%; height:auto; }
+@media (max-width:760px) { .grid, .old-row { grid-template-columns:minmax(0,1fr); } .hero-logo { padding:32px; } }
 </style>
 </head><body>
 <main>
-  <p class="eyebrow">Identité visuelle · exploration</p>
-  <h1 style="font-size:clamp(2.2rem,5vw,3.6rem);margin-top:12px">Trois concepts de logo</h1>
-  <p class="lead">Chaque concept décline le symbole seul, le mot-symbole « Motavia » (lettrage Sora 800 converti en tracés, crénage ajusté), une version sur fond sombre, une version sur fond clair et une version monochrome. Tous les fichiers sont des SVG autonomes, sans police à installer.</p>
+  <p class="mono" style="color:var(--accent);font-size:13px;margin:0">IDENTITÉ · LOGO RETENU</p>
+  <h1 style="font-size:clamp(2.2rem,5.4vw,4rem);margin-top:14px">Motavia</h1>
+  <p class="lead">Mot-symbole dessiné à partir d'Archivo en largeur étendue et graisse 900, converti en tracés et retouché à la main : crénage serré, coupe en biais sur le A comme une ligne de vitesse. Le symbole reprend la même coupe sur le M. Une seule couleur par version, pas de dégradé, pas d'ombre.</p>
+
+  <div class="hero-logo"><img src="../../assets/logo/motavia-mot-orange.svg" alt="Motavia, mot-symbole orange sur fond sombre"></div>
 
   <div class="grid">
-
-    <article class="card">
-      <span class="badge" style="align-self:flex-start;background:transparent;color:var(--accent);border:1px solid #3A3328">Concept A</span>
-      <h2>Horizon</h2>
-      <p>Le M se pose sur une ligne d'horizon. Lecture immédiate d'une route qui s'ouvre, et du mouvement vers l'avant. Le point ambre marque l'arrivée sur le tracé.</p>
-      <div class="tile"><img src="concept-A-symbole.svg" alt="Symbole concept A"></div>
-      <div class="row r-dark"><img src="concept-A-lockup-sombre.svg" alt="Mot-symbole A sur fond sombre" width="440"></div>
-      <div class="row r-light"><img src="concept-A-lockup-clair.svg" alt="Mot-symbole A sur fond clair" width="440"></div>
-      <div class="row r-mono"><img src="concept-A-lockup-mono.svg" alt="Mot-symbole A monochrome" width="440"></div>
-      <div class="mini">
-        <div class="tile"><img src="concept-A-symbole-mono-sombre.svg" alt="Symbole A monochrome sur fond sombre"></div>
-        <div class="tile light"><img src="concept-A-symbole-mono.svg" alt="Symbole A monochrome sur fond clair"></div>
-      </div>
-      <p class="files">Fichiers : concept-A-symbole.svg · concept-A-symbole-mono.svg · concept-A-lockup-sombre.svg · concept-A-lockup-clair.svg · concept-A-lockup-mono.svg</p>
-    </article>
-
-    <article class="card">
-      <span class="badge" style="align-self:flex-start;background:transparent;color:var(--accent);border:1px solid #3A3328">Concept B</span>
-      <h2>Réservoir</h2>
-      <p>Une silhouette de réservoir de moto, avec le M découpé dedans. Forme reconnaissable tout de suite par un motard, et qui tient bien en pictogramme d'application.</p>
-      <div class="tile"><img src="concept-B-symbole.svg" alt="Symbole concept B"></div>
-      <div class="row r-dark"><img src="concept-B-lockup-sombre.svg" alt="Mot-symbole B sur fond sombre" width="440"></div>
-      <div class="row r-light"><img src="concept-B-lockup-clair.svg" alt="Mot-symbole B sur fond clair" width="440"></div>
-      <div class="row r-mono"><img src="concept-B-lockup-mono.svg" alt="Mot-symbole B monochrome" width="440"></div>
-      <div class="mini">
-        <div class="tile"><img src="concept-B-symbole-mono-sombre.svg" alt="Symbole B monochrome sur fond sombre"></div>
-        <div class="tile light"><img src="concept-B-symbole-mono.svg" alt="Symbole B monochrome sur fond clair"></div>
-      </div>
-      <p class="files">Fichiers : concept-B-symbole.svg · concept-B-symbole-mono.svg · concept-B-lockup-sombre.svg · concept-B-lockup-clair.svg · concept-B-lockup-mono.svg</p>
-    </article>
-
-    <article class="card">
-      <span class="badge" style="align-self:flex-start;background:transparent;color:var(--accent);border:1px solid #3A3328">Concept C</span>
-      <h2>Compteur</h2>
-      <p>Un cadran de compteur à 270° et son aiguille, avec un M géométrique dans le bas du cadran. Clin d'œil direct au tableau de bord et au kilométrage, donc à l'historique de la moto.</p>
-      <div class="tile"><img src="concept-C-symbole.svg" alt="Symbole concept C"></div>
-      <div class="row r-dark"><img src="concept-C-lockup-sombre.svg" alt="Mot-symbole C sur fond sombre" width="440"></div>
-      <div class="row r-light"><img src="concept-C-lockup-clair.svg" alt="Mot-symbole C sur fond clair" width="440"></div>
-      <div class="row r-mono"><img src="concept-C-lockup-mono.svg" alt="Mot-symbole C monochrome" width="440"></div>
-      <div class="mini">
-        <div class="tile"><img src="concept-C-symbole-mono-sombre.svg" alt="Symbole C monochrome sur fond sombre"></div>
-        <div class="tile light"><img src="concept-C-symbole-mono.svg" alt="Symbole C monochrome sur fond clair"></div>
-      </div>
-      <p class="files">Fichiers : concept-C-symbole.svg · concept-C-symbole-mono.svg · concept-C-lockup-sombre.svg · concept-C-lockup-clair.svg · concept-C-lockup-mono.svg</p>
-    </article>
-
+    <div class="cell dark"><img src="../../assets/logo/motavia-mot-orange.svg" alt="Mot-symbole orange" style="width:min(340px,90%)"></div>
+    <div class="cell light"><img src="../../assets/logo/motavia-mot-noir.svg" alt="Mot-symbole noir sur fond clair" style="width:min(340px,90%)"></div>
+    <div class="cell dark"><img src="../../assets/logo/motavia-symbole-orange.svg" alt="Symbole orange" style="width:160px"></div>
+    <div class="cell light"><img src="../../assets/logo/motavia-symbole-noir.svg" alt="Symbole noir" style="width:160px"></div>
+    <div class="cell mid"><img src="../../assets/logo/motavia-mot-orange.svg" alt="Mot-symbole orange sur gris" style="width:min(340px,90%)"></div>
+    <div class="cell dark"><img src="../../assets/logo/motavia-mot-blanc.svg" alt="Mot-symbole blanc" style="width:min(340px,90%)"></div>
   </div>
 
-  <section class="reco" id="reco">
-    <span class="eyebrow">Recommandation</span>
-    <h2 style="font-size:1.8rem;margin-top:10px">Retenir le concept B, « Réservoir »</h2>
-    <p>C'est la forme la plus immédiatement liée à la moto, et elle reste lisible à 32 pixels. Le M est découpé dans la silhouette, donc la version monochrome et les fonds sombres ou clairs fonctionnent sans bord ni fond ajouté. Le concept A est élégant mais plus abstrait ; le concept C est plus fin mais se perd en petit. Le symbole du concept B est appliqué sur le site, en favicon et en image de partage.</p>
+  <section class="sec">
+    <h2>Le symbole seul</h2>
+    <p>Le M de la marque, avec le chanfrein du coin haut-gauche. C'est le symbole de l'application, du favicon et de l'icône mobile.</p>
+    <div class="sizes" style="margin-top:22px">
+      <figure><img src="../../assets/logo/motavia-symbole-orange.svg" width="160" alt="">160 px</figure>
+      <figure><img src="../../assets/logo/motavia-symbole-orange.svg" width="64" alt="">64 px</figure>
+      <figure><img src="../../assets/icons/favicon-32.png" width="32" height="32" alt="">32 px · favicon</figure>
+      <figure><img src="../../assets/apple-touch-icon.png" width="120" height="120" alt="" style="border-radius:22px">180 px · icône</figure>
+      <figure><img src="../../assets/og.png" width="300" alt="">1200 × 630 · partage</figure>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Règles d'usage</h2>
+    <ul class="rules">
+      <li>Une seule couleur par logo : orange ambre <span class="mono">#FF9F1C</span>, noir <span class="mono">#0B0D10</span>, ou blanc cassé <span class="mono">#F5F3EE</span>.</li>
+      <li>Zone de protection égale à la hauteur d'un M autour du logo.</li>
+      <li>Minimum : symbole 16 px, mot-symbole 90 px de large.</li>
+      <li>Pas de déformation, pas de dégradé, pas d'ombre ni de lueur.</li>
+    </ul>
+  </section>
+
+  <section class="abandon">
+    <h2>Pistes abandonnées</h2>
+    <p class="note">Ces trois concepts étaient les premières propositions, à base de formes arrondies. Ils sont gardés pour mémoire et ne sont plus utilisés.</p>
+
+    <div class="old">
+      <h3>Concept A · Horizon <span class="badge">abandonné</span></h3>
+      <div class="old-row">
+        <div class="dk"><img src="abandonnes/concept-A-symbole.svg" alt="Concept A symbole"></div>
+        <div class="dk"><img src="abandonnes/concept-A-lockup-sombre.svg" alt="Concept A mot-symbole sombre"></div>
+        <div class="lt"><img src="abandonnes/concept-A-lockup-clair.svg" alt="Concept A mot-symbole clair"></div>
+      </div>
+    </div>
+
+    <div class="old">
+      <h3>Concept B · Réservoir <span class="badge">abandonné</span></h3>
+      <div class="old-row">
+        <div class="dk"><img src="abandonnes/concept-B-symbole.svg" alt="Concept B symbole"></div>
+        <div class="dk"><img src="abandonnes/concept-B-lockup-sombre.svg" alt="Concept B mot-symbole sombre"></div>
+        <div class="lt"><img src="abandonnes/concept-B-lockup-clair.svg" alt="Concept B mot-symbole clair"></div>
+      </div>
+    </div>
+
+    <div class="old">
+      <h3>Concept C · Compteur <span class="badge">abandonné</span></h3>
+      <div class="old-row">
+        <div class="dk"><img src="abandonnes/concept-C-symbole.svg" alt="Concept C symbole"></div>
+        <div class="dk"><img src="abandonnes/concept-C-lockup-sombre.svg" alt="Concept C mot-symbole sombre"></div>
+        <div class="lt"><img src="abandonnes/concept-C-lockup-clair.svg" alt="Concept C mot-symbole clair"></div>
+      </div>
+    </div>
   </section>
 </main>
 </body></html>

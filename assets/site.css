@@ -1,11 +1,11 @@
-/* Motavia · charte v1.0 : voir docs/CHARTE_GRAPHIQUE.md */
-@font-face { font-family: "Sora"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/sora-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Sora"; font-weight: 800; font-style: normal; font-display: swap; src: url("fonts/sora-latin-800-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/manrope-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/manrope-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/manrope-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/manrope-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Manrope"; font-weight: 800; font-style: normal; font-display: swap; src: url("fonts/manrope-latin-800-normal.woff2") format("woff2"); }
+/* Motavia · charte v1.1 : Archivo (titres), IBM Plex Sans (texte), IBM Plex Mono (données). Polices libres, auto-hébergées, sous-ensemble latin. */
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url("fonts/archivo-latin-wdth-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo"; font-style: italic; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url("fonts/archivo-latin-wdth-italic.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
 
 :root {
   --mv-bg-0: #0B0D10; --mv-bg-1: #15181C; --mv-bg-2: #1F2328; --mv-bg-3: #2A2F36; --mv-line: #2F353C;
@@ -19,14 +19,14 @@
   --mv-shadow-1: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
   --mv-shadow-2: 0 2px 4px rgba(0,0,0,.45), 0 22px 48px rgba(0,0,0,.45);
   --mv-shadow-3: 0 40px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
-  --mv-display: "Sora", system-ui, sans-serif; --mv-text: "Manrope", system-ui, sans-serif;
+  --mv-display: "Archivo", system-ui, sans-serif; --mv-text: "IBM Plex Sans", system-ui, sans-serif; --mv-mono: "IBM Plex Mono", ui-monospace, monospace;
   --mv-ease: cubic-bezier(.2,.7,.2,1);
 }
 * { box-sizing: border-box; }
 html { background: var(--mv-bg-0); overflow-x: clip; }
 body { margin: 0; overflow-x: clip; background: var(--mv-bg-0); color: var(--mv-ink); font-family: var(--mv-text); font-size: var(--mv-fs-md); line-height: 1.6;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--mv-display); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--mv-display); font-weight: 850; font-stretch: 118%; letter-spacing: -.02em; line-height: 1.02; margin: 0; text-wrap: balance; }
 p { margin: 0; color: var(--mv-ink-2); }
 a { color: var(--mv-ink); }
 :focus-visible { outline: 2px solid var(--mv-accent); outline-offset: 3px; border-radius: 6px; }
@@ -36,7 +36,10 @@ a { color: var(--mv-ink); }
 .mv-top.is-scrolled { background: rgba(11,13,16,.78); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 1px 0 var(--mv-line); }
 .mv-top-in { max-width: 1200px; margin: 0 auto; padding: 14px 4px; display: flex; align-items: center; gap: var(--mv-s5); }
 .mv-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--mv-display); font-weight: 800; letter-spacing: -.02em; font-size: 1.1rem; color: var(--mv-ink); }
-.mv-brand img { width: 32px; height: 32px; display: block; }
+.mv-brand .mv-sym { width: 30px; height: 30px; display: block; }
+.mv-brand .mv-word { height: 16px; width: auto; display: block; }
+.mv-brand .mv-word-inline { display: block; color: var(--mv-ink); }
+.mv-brand .mv-word-inline svg { display: block; height: 16px; width: auto; }
 .mv-nav { display: flex; gap: 4px; margin-left: auto; }
 .mv-nav a { position: relative; text-decoration: none; color: var(--mv-ink-2); font-weight: 600; font-size: .9rem; padding: 8px 12px; border-radius: var(--mv-r-sm); transition: color .18s var(--mv-ease), background .18s var(--mv-ease); }
 .mv-nav a:hover { color: var(--mv-ink); background: var(--mv-bg-2); }

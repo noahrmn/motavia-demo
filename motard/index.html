@@ -3,7 +3,7 @@
 <title>Motavia · Prototype motard (démo)</title>
 <meta name="robots" content="index,follow">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=3">
+<link rel="stylesheet" href="../assets/site.css?v=4">
 <script>if(new URLSearchParams(location.search).get("embed")==="1"){document.documentElement.classList.add("is-embed");}</script>
 <style>
 /* Concept : application mobile, une colonne centrée. Sombre par défaut (usage le soir, à l'extérieur), clair disponible.
@@ -15,7 +15,7 @@
   --info: #7BA7FF; --info-bg: #1B2B4A; --info-fill: #4C8DFF;
   --neutral: #A9AFB7; --neutral-bg: #2B3037; --neutral-fill: #8A9099;
   --warn: #FFB74D; --warn-bg: #3A2A12; --danger: #FF8A80; --danger-bg: #3F1D1B;
-  --font: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -131,17 +131,23 @@ select, input[type="number"], input[type="text"] { font: inherit; color: var(--i
 .demo { font-size: .78rem; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .btn, .meter > i, .proofbar i { transition: background .15s, width .4s; } }
 </style>
-<style>/* Mode intégré : pas de ligne de liste sous la barre d'onglets */ .is-embed section.card:last-child > div:nth-child(n+3){display:none}</style>
+<style>.mv-top { background: #0B0D10; }
+.mv-top .mv-nav a { color: #A8AEB6; }
+.mv-top .mv-nav a[aria-current="page"] { color: #F5F3EE; }
+h1, h2, h3 { font-family: "Archivo", system-ui, sans-serif; font-weight: 850; font-stretch: 118%; letter-spacing: -.01em; }
+.num, .odo, .price, .kpi .v, .km, .plate, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; }
+/* Mode intégré : pas de ligne de liste sous la barre d'onglets */ .is-embed section.card:last-child > div:nth-child(n+3){display:none}</style>
 </head><body>
 <header class="mv-top"><div class="mv-top-in">
-<a class="mv-brand" href="../index.html"><img src="../assets/logo.svg?v=2" alt="" width="32" height="32">Motavia</a>
+<a class="mv-brand" href="../index.html"><img class="mv-sym" src="../assets/logo/motavia-symbole-orange.svg" alt="" width="30" height="30"><span class="mv-word-inline"><svg role="img" aria-label="Motavia" xmlns="http://www.w3.org/2000/svg" viewBox="-59.0 -213.8 1377.6 290.0" width="1378" height="290"><path fill="currentColor" d="M14.8 0V-137.6H92.4L109.4 -87.2Q111 -83 112.6 -77.5Q114.2 -72 115.7 -66.5Q117.2 -61 118.2 -57H119.6Q120.6 -60.8 122.1 -66Q123.6 -71.2 125.3 -76.9Q127 -82.6 128.6 -87.2L145.6 -137.6H220.8V0H171.4V-60Q171.4 -65 171.5 -71Q171.6 -77 171.8 -82.8Q172 -88.6 172 -92.8H170.4Q169 -88.2 167.1 -82.1Q165.2 -76 163.3 -70.1Q161.4 -64.2 159.8 -60L138.2 0H94.4L72.8 -60Q70.6 -66.4 68.5 -72.7Q66.4 -79 64.8 -84.3Q63.2 -89.6 62.2 -92.8H60.6Q60.8 -89.6 60.9 -84.3Q61 -79 61.1 -72.7Q61.2 -66.4 61.2 -60V0ZM333.9 2.4Q305.9 2.4 285.2 -6.2Q264.6 -14.8 253.4 -30.7Q242.2 -46.6 242.2 -68.7Q242.2 -91 253.4 -107Q264.6 -123 285.2 -131.5Q305.9 -140 333.9 -140Q362.4 -140 382.9 -131.5Q403.4 -123 414.6 -107Q425.8 -91 425.8 -68.7Q425.8 -46.6 414.6 -30.7Q403.4 -14.8 382.9 -6.2Q362.4 2.4 333.9 2.4ZM607 0 673.6 -137.6H728L794.6 0H741.6L733.4 -18.2H666L658 0ZM862.4 0 795.4 -137.6H850.2L875.4 -79.8Q876.8 -76.8 879 -71.1Q881.2 -65.4 883.6 -59.1Q886 -52.8 887.8 -47.6H889.2Q890.8 -52.2 893 -58.2Q895.2 -64.2 897.5 -70Q899.8 -75.8 901.6 -79.8L927.2 -137.6H979.8L912.8 0ZM495.4 0V-99.8H437V-137.6H603.2V-99.8H544.8V0ZM993.8 0V-137.6H1043.2V0ZM1057.2 0 1063.5 -13 1212.3 -67.2 1244.8 0H1191.8L1183.6 -18.2H1116.2L1108.2 0ZM334 -31.8Q343.4 -31.8 351 -34.3Q358.6 -36.8 364 -41.5Q369.4 -46.2 372.2 -52.6Q375 -59 375 -66.6V-71.4Q375 -78.9 372.2 -85.3Q369.4 -91.6 364 -96.2Q358.6 -100.8 351 -103.3Q343.4 -105.8 334 -105.8Q324.6 -105.8 317 -103.3Q309.4 -100.8 304 -96.2Q298.6 -91.6 295.8 -85.3Q293 -78.9 293 -71.4V-66.6Q293 -59 295.8 -52.6Q298.6 -46.2 304 -41.5Q309.4 -36.8 317 -34.3Q324.6 -31.8 334 -31.8ZM1192.6 -107.9 1152.7 -93.4Q1151.7 -96.4 1150.8 -99H1149.4Q1148.2 -95.6 1146.6 -91.2L1146.6 -91.1L1091.6 -71.1L1123.8 -137.6H1178.2ZM681 -52.4H718.4L708.8 -75.6Q708.2 -77.2 707.2 -79.9Q706.2 -82.6 705 -86Q703.8 -89.4 702.7 -92.8Q701.6 -96.2 700.6 -99H699.2Q698 -95.6 696.4 -91.2Q694.8 -86.8 693.3 -82.6Q691.8 -78.4 690.6 -75.6Z"/></svg>
+</span></a>
 <nav class="mv-nav" aria-label="Navigation"><a href="../index.html">Accueil</a><a href="../garage/index.html">Garage</a><a href="../motard/index.html" aria-current="page">Motard</a><a href="../calculateur/index.html">Calculateur</a></nav></div></header>
 <div class="mv-demo">Démo, données fictives <span>· le prototype n'est pas un produit fini</span></div>
 
 <div class="app">
   <header class="top">
     <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#2A2F36"/><path d="M8 27V10l10 11L28 10v17" fill="none" stroke="#FF9F1C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="27" r="2.4" fill="#FF9F1C"/></svg>
+      <img src="../assets/logo/motavia-symbole-orange.svg" width="34" height="34" alt="">
       Motavia
     </div>
     <div class="tools"><a class="icon-btn" href="#abonnement" style="text-decoration:none;color:var(--ink)">Abonnement</a><button class="icon-btn" id="themeBtn" type="button">Thème clair</button></div>
