@@ -37,9 +37,10 @@ a { color: var(--mv-ink); }
 .mv-top-in { max-width: 1200px; margin: 0 auto; padding: 14px 4px; display: flex; align-items: center; gap: var(--mv-s5); }
 .mv-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--mv-display); font-weight: 800; letter-spacing: -.02em; font-size: 1.1rem; color: var(--mv-ink); }
 .mv-brand .mv-sym { width: 30px; height: 30px; display: block; }
-.mv-brand .mv-word { height: 16px; width: auto; display: block; }
+.mv-brand .mv-word { height: 22px; width: auto; display: block; }
 .mv-brand .mv-word-inline { display: block; color: var(--mv-ink); }
-.mv-brand .mv-word-inline svg { display: block; height: 16px; width: auto; }
+.mv-brand .mv-word-inline svg { display: block; height: 22px; width: auto; }
+@media (max-width: 560px) { .mv-brand .mv-word, .mv-brand .mv-word-inline svg { height: 18px; } }
 .mv-nav { display: flex; gap: 4px; margin-left: auto; }
 .mv-nav a { position: relative; text-decoration: none; color: var(--mv-ink-2); font-weight: 600; font-size: .9rem; padding: 8px 12px; border-radius: var(--mv-r-sm); transition: color .18s var(--mv-ease), background .18s var(--mv-ease); }
 .mv-nav a:hover { color: var(--mv-ink); background: var(--mv-bg-2); }
