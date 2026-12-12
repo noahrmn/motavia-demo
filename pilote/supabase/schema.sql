@@ -488,6 +488,27 @@ begin
   return r;
 end $$;
 
+-- Création d'un garage par l'administrateur (démonstration ou client), sans compte rattaché.
+create or replace function public.admin_creer_garage(p_nom text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare g uuid;
+begin
+  if not public.est_admin() then raise exception 'Réservé aux administrateurs'; end if;
+  insert into public.garages (nom) values (coalesce(nullif(trim(p_nom), ''), 'Nouveau garage')) returning id into g;
+  insert into public.prestations (garage_id, libelle, prix_ht, ordre) values
+    (g, 'Vidange et filtre à huile', 75, 1),
+    (g, 'Plaquettes de frein avant (paire, pose comprise)', 62, 2),
+    (g, 'Pneu avant, montage et équilibrage', 107, 3),
+    (g, 'Pneu arrière, montage et équilibrage', 135, 4),
+    (g, 'Kit chaîne complet', 138, 5),
+    (g, 'Révision complète', 158, 6),
+    (g, 'Main-d''œuvre (1 heure)', 60, 7);
+  return g;
+end $$;
+
+revoke all on function public.admin_creer_garage(text) from public, anon;
+grant execute on function public.admin_creer_garage(text) to authenticated;
+
 revoke all on function public.est_admin() from public, anon;
 revoke all on function public.admin_stats() from public, anon;
 grant execute on function public.est_admin() to authenticated;

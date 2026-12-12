@@ -1140,9 +1140,21 @@
         admSegment(["ouvert", "en_cours", "resolu", "tous"], ADM.filtre, "adm-ticket-filtre", { ouvert: "Ouverts", en_cours: "En cours", resolu: "Résolus", tous: "Tous" }) +
         '<div class="adm-split"><div class="adm-list">' + listeTickets + "</div>" + (ADM.ticket ? admTicketDetail(garages) : '<div class="adm-empty muted small">Sélectionnez un ticket pour le lire et y répondre.</div>') + "</div></section>" +
       '<section class="card adm-card adm-wide"><div class="adm-card-h"><div><h2>Garages</h2><p class="muted small" style="margin:2px 0 0">' + garages.length + ' garage(s) inscrit(s). Ouvrir un garage permet de le consulter et de le modifier.</p></div></div>' +
+        '<form class="adm-form adm-form-garage" id="garageForm"><input id="gNom" required maxlength="120" placeholder="Nom du garage, par exemple Moto Passion Béziers" aria-label="Nom du nouveau garage"><button class="btn primary" type="submit">Créer et ouvrir</button></form>' +
         '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Garage</th><th class="num">Clients</th><th class="num">Documents</th><th>Créé le</th><th class="r"></th></tr></thead><tbody>' + lignesGarages + "</tbody></table></div></section></div>";
   };
   V.admin.after = function () {
+    var fg = document.getElementById("garageForm");
+    if (fg) fg.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var nom = document.getElementById("gNom").value.trim(); if (!nom) return;
+      act(async function () {
+        var id = await db.rpc("admin_creer_garage", { p_nom: nom });
+        try { localStorage.setItem("motavia-admin-garage", id); } catch (err) {}
+        ADM.fresh = false; await loadAll(); S.route = "tableau"; location.hash = "tableau"; render();
+        toast("Garage créé : " + nom + ". Complétez ses informations dans Réglages.");
+      });
+    });
     var f = document.getElementById("tacheForm");
     if (f) f.addEventListener("submit", function (e) {
       e.preventDefault();
