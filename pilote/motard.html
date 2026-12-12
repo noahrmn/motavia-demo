@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon carnet moto · Motavia</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css?v=1">
+<style>
+.wrap { max-width: 760px; margin: 0 auto; padding: 18px 0 60px; }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.top img { width: 52px; height: 52px; object-fit: contain; border-radius: 10px; background: var(--surface); }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.steps div { height: 8px; border-radius: 99px; background: var(--neutral-bg); }
+.steps div.on { background: var(--accent); }
+.steps-l { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.foot { font-size: .78rem; color: var(--muted); text-align: center; margin-top: 26px; }
+</style>
+</head><body>
+<div class="wrap" id="root"><div class="loading">Chargement de votre carnet…</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="config.js?v=1"></script>
+<script>
+(function () {
+  var c = window.MOTAVIA_CONFIG || {}, list = [];
+  if (c.SUPABASE_URL && c.SUPABASE_ANON_KEY) list.push("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+  list.push("db.js?v=1", "shared.js?v=1", "motard.js?v=1");
+  (function next() {
+    var src = list.shift(); if (!src) return;
+    var s = document.createElement("script"); s.src = src; s.onload = next;
+    s.onerror = function () { document.getElementById("root").innerHTML = '<div class="loading">Chargement impossible. Vérifiez votre connexion puis rechargez la page.</div>'; };
+    document.head.appendChild(s);
+  })();
+})();
+</script>
+</body></html>
