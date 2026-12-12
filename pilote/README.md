@@ -44,6 +44,17 @@ Un compte = un garage. Pour plusieurs postes dans le garage, utilisez le même i
 
 Les e-mails partent au nom du garage ; les réponses des clients arrivent à l'e-mail du garage (Réglages > Garage). Sans cette étape, le bouton « Message… » de chaque ligne prépare quand même l'e-mail ou le SMS depuis le téléphone du garagiste.
 
+## Espace administrateur (créateur du site)
+
+Le compte administrateur voit et modifie les données de tous les garages, et dispose d'un tableau de bord : comptes, garages, activité, avancement du chantier, tâches et tickets.
+
+1. Créez le compte (Supabase > Authentication > Users > « Invite user », ou via le formulaire d'inscription si les inscriptions sont ouvertes).
+2. Dans Supabase > SQL Editor, déclarez-le administrateur (remplacez l'adresse) :
+   `insert into public.administrateurs (user_id) select id from auth.users where email = 'votre@adresse.fr' on conflict do nothing;`
+3. Connectez-vous : l'entrée « Administration » apparaît dans le menu. Le bouton « Ouvrir » d'un garage permet de le consulter et de le modifier ; « Revenir à l'administration » ferme ce garage.
+
+Les données clients des garages sont visibles par l'administrateur. Cela vous place en sous-traitant au sens du RGPD : prévoyez-le dans les mentions légales et le contrat avec chaque garage.
+
 ## Ce que le garage personnalise (Réglages)
 
 - **Garage** : nom, logo, couleur, adresse, téléphone, e-mail, site, horaires affichés aux clients, nombre de postes, amplitude de l'agenda.

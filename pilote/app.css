@@ -249,3 +249,61 @@ dialog.modal::backdrop { background: rgba(20,19,18,.5); }
   h1 { font-size: 1.35rem; }
   .pd-head { flex-direction: column; } .pd-titre { text-align: left; } .pd-client { width: auto; margin-left: 0; }
 }
+
+/* Espace administrateur (créateur du site) */
+.adm-head .eyebrow, .adm-eyebrow { color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.adm-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); margin-bottom: 16px; font-weight: 600; }
+.adm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.adm-kpi { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.adm-kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--line); }
+.adm-kpi.accent::before { background: var(--accent); }
+.adm-kpi.warn::before { background: var(--warn); }
+.adm-kpi.accent { background: linear-gradient(160deg, var(--surface) 60%, color-mix(in srgb, var(--accent) 12%, var(--surface))); }
+.adm-kpi-l { font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.adm-kpi-v { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.9rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.adm-kpi-s { font-size: .8rem; color: var(--muted); }
+.adm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.adm-wide { grid-column: 1 / -1; }
+.adm-card { display: flex; flex-direction: column; gap: 14px; }
+.adm-card-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.adm-pct { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 1.4rem; color: var(--accent); }
+.adm-chart { width: 100%; height: auto; display: block; }
+.adm-bar { fill: var(--accent); opacity: .9; }
+.adm-base { stroke: var(--line); stroke-width: 1; }
+.adm-ax { fill: var(--muted); font-size: 11px; text-anchor: middle; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.adm-bar-prog { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.adm-bar-prog span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--ink))); border-radius: 99px; transition: width .4s ease; }
+.adm-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.adm-form #tTitre { grid-column: 1 / -1; }
+.adm-form button { grid-column: 1 / -1; justify-self: end; }
+.adm-form input, .adm-form select { min-width: 0; }
+.adm-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); align-self: flex-start; }
+.adm-seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 9px; font-weight: 700; font-size: .85rem; color: var(--muted); }
+.adm-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.adm-list { display: flex; flex-direction: column; gap: 2px; max-height: 420px; overflow: auto; }
+.adm-row { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.adm-row:first-child { border-top: 0; }
+.adm-row.done .t { text-decoration: line-through; color: var(--muted); }
+.adm-check { width: 28px; height: 28px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface); display: grid; place-items: center; font-weight: 800; flex: none; }
+.adm-row.done .adm-check { background: var(--ok); border-color: var(--ok); color: #fff; }
+.adm-prio { font-size: .72rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: var(--neutral-bg); color: var(--neutral); }
+.adm-prio.p-haute { background: var(--accent); color: var(--on-accent); }
+.adm-prio.p-basse { background: transparent; border: 1px solid var(--line); }
+.adm-ticket { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; background: transparent; }
+.adm-ticket:hover { background: var(--surface-2); }
+.adm-ticket.cur { border-color: var(--line); background: var(--surface-2); }
+.adm-ticket .grow { display: flex; flex-direction: column; min-width: 0; }
+.adm-ticket .t { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; }
+.adm-detail { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); min-width: 0; }
+.adm-detail h3 { margin: 2px 0 0; font-size: 1.05rem; }
+.adm-msg { margin: 0; white-space: pre-wrap; }
+.adm-fields { display: flex; flex-direction: column; gap: 6px; }
+.adm-empty { display: grid; place-items: center; padding: 24px; border: 1px dashed var(--line); border-radius: 14px; min-height: 120px; }
+.adm-table-wrap { overflow-x: auto; }
+.adm-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.adm-table th, .adm-table td { padding: 10px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.adm-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-top: 0; }
+.adm-table .num { text-align: right; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.adm-table .r { text-align: right; }
+@media (max-width: 900px) { .adm-grid, .adm-split { grid-template-columns: 1fr; } .adm-form { grid-template-columns: 1fr 1fr; } }

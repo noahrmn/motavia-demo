@@ -388,3 +388,110 @@ revoke all on all tables in schema public from anon;
 revoke all on public.compteurs from authenticated;
 alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
 alter default privileges in schema public revoke all on tables from anon;
+
+-- ============================================================
+-- Espace administrateur (créateur du site)
+-- Un administrateur voit et modifie les données de tous les garages.
+-- Il est listé à la main dans la table administrateurs (requête SQL).
+-- ============================================================
+create table if not exists public.administrateurs (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  ajoute_le timestamptz not null default now()
+);
+alter table public.administrateurs enable row level security;
+-- Aucune politique : la table n'est lue que par les fonctions ci-dessous.
+
+create or replace function public.est_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.administrateurs where user_id = auth.uid());
+$$;
+
+-- Accès admin en plus des politiques garage (les politiques permissives s'additionnent).
+do $$
+declare t text;
+begin
+  foreach t in array array['garages','garage_membres','prestations','clients','motos','documents','interventions','rdv','travaux','rappels'] loop
+    execute format('drop policy if exists %I on public.%I', t || '_admin', t);
+    execute format('create policy %I on public.%I for all to authenticated using (public.est_admin()) with check (public.est_admin())', t || '_admin', t);
+  end loop;
+end $$;
+
+-- Tâches du chantier du site (admin uniquement).
+create table if not exists public.taches (
+  id uuid primary key default gen_random_uuid(),
+  titre text not null check (length(trim(titre)) > 0),
+  details text,
+  statut text not null default 'a_faire' check (statut in ('a_faire','en_cours','fait')),
+  priorite text not null default 'normale' check (priorite in ('haute','normale','basse')),
+  categorie text not null default 'Produit',
+  echeance date,
+  cree_le timestamptz not null default now(),
+  termine_le timestamptz
+);
+alter table public.taches enable row level security;
+drop policy if exists taches_admin on public.taches;
+create policy taches_admin on public.taches for all to authenticated
+  using (public.est_admin()) with check (public.est_admin());
+
+-- Tickets : demandes des garages (et signalements des motards) suivies par l'administrateur.
+create table if not exists public.tickets (
+  id uuid primary key default gen_random_uuid(),
+  garage_id uuid not null references public.garages(id) on delete cascade,
+  sujet text not null check (length(trim(sujet)) > 0),
+  message text,
+  origine text not null default 'garage' check (origine in ('garage','motard')),
+  statut text not null default 'ouvert' check (statut in ('ouvert','en_cours','resolu')),
+  reponse text,
+  cree_le timestamptz not null default now(),
+  maj_le timestamptz not null default now()
+);
+create index if not exists tickets_garage on public.tickets(garage_id);
+alter table public.tickets enable row level security;
+drop policy if exists tickets_garage on public.tickets;
+create policy tickets_garage on public.tickets for select to authenticated
+  using (public.est_membre(garage_id));
+drop policy if exists tickets_garage_ajout on public.tickets;
+create policy tickets_garage_ajout on public.tickets for insert to authenticated
+  with check (public.est_membre(garage_id) and origine = 'garage' and statut = 'ouvert' and reponse is null);
+drop policy if exists tickets_admin on public.tickets;
+create policy tickets_admin on public.tickets for all to authenticated
+  using (public.est_admin()) with check (public.est_admin());
+
+-- Tableau de bord : chiffres agrégés, réservés aux administrateurs.
+create or replace function public.admin_stats() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare r jsonb;
+begin
+  if not public.est_admin() then raise exception 'Réservé aux administrateurs'; end if;
+  select jsonb_build_object(
+    'comptes', (select count(*) from auth.users),
+    'comptes_confirmes', (select count(*) from auth.users where email_confirmed_at is not null),
+    'connexions_7j', (select count(*) from auth.users where last_sign_in_at >= now() - interval '7 days'),
+    'garages', (select count(*) from public.garages),
+    'garages_actifs_30j', (select count(distinct garage_id) from public.documents where date >= current_date - 30),
+    'clients', (select count(*) from public.clients),
+    'motos', (select count(*) from public.motos),
+    'devis_30j', (select count(*) from public.documents where type = 'devis' and date >= current_date - 30),
+    'factures_30j', (select count(*) from public.documents where type = 'facture' and date >= current_date - 30),
+    'rdv_a_venir', (select count(*) from public.rdv where debut >= now()),
+    'tickets_ouverts', (select count(*) from public.tickets where statut <> 'resolu'),
+    'taches_total', (select count(*) from public.taches),
+    'taches_faites', (select count(*) from public.taches where statut = 'fait'),
+    'activite_14j', (select coalesce(jsonb_agg(jsonb_build_object('jour', j::date, 'documents',
+        (select count(*) from public.documents d where d.date = j::date)) order by j), '[]'::jsonb)
+        from generate_series(current_date - 13, current_date, interval '1 day') j),
+    'garages_liste', (select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'nom', g.nom, 'ville', g.ville,
+        'clients', (select count(*) from public.clients c where c.garage_id = g.id),
+        'documents', (select count(*) from public.documents d where d.garage_id = g.id),
+        'cree_le', g.created_at) order by g.nom), '[]'::jsonb) from public.garages g)
+  ) into r;
+  return r;
+end $$;
+
+revoke all on function public.est_admin() from public, anon;
+revoke all on function public.admin_stats() from public, anon;
+grant execute on function public.est_admin() to authenticated;
+grant execute on function public.admin_stats() to authenticated;
+
+grant select, insert, update, delete on public.administrateurs, public.taches, public.tickets to authenticated;
+revoke all on public.administrateurs from authenticated;

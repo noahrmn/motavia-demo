@@ -3,7 +3,7 @@
   "use strict";
   var db = window.MotaviaDB, M = window.MV, esc = M.esc, eur = M.eur;
   var TABLES = ["prestations", "clients", "motos", "documents", "interventions", "rdv", "travaux", "rappels"];
-  var S = { user: null, g: null, D: {}, route: "tableau", day: M.iso(), client: null, q: "", rdv: null, docTab: "devis", reg: "identite", edit: null, sel: {}, busy: false };
+  var S = { user: null, g: null, isAdmin: false, D: {}, route: "tableau", day: M.iso(), client: null, q: "", rdv: null, docTab: "devis", reg: "identite", edit: null, sel: {}, busy: false };
   TABLES.forEach(function (t) { S.D[t] = []; });
   var root = document.getElementById("root");
 
@@ -36,10 +36,15 @@
 
   /* ================= Données ================= */
   async function loadAll() {
-    var m = await db.list("garage_membres", { user_id: S.user.id });
-    if (!m.length) { S.g = null; return; }
-    var gid = m[0].garage_id;
+    var gid = null;
+    if (S.isAdmin) { try { gid = localStorage.getItem("motavia-admin-garage"); } catch (e) {} }
+    if (!gid) {
+      var m = await db.list("garage_membres", { user_id: S.user.id });
+      if (!m.length) { S.g = null; return; }
+      gid = m[0].garage_id;
+    }
     var res = await Promise.all([db.list("garages", { id: gid })].concat(TABLES.map(function (t) { return db.list(t, { garage_id: gid }); })));
+    if (!res[0].length) { S.g = null; return; }
     S.g = res[0][0];
     TABLES.forEach(function (t, i) { S.D[t] = res[i + 1]; });
     M.appliquerCouleur(S.g.couleur);
@@ -383,6 +388,7 @@
   /* ================= Navigation ================= */
   var ICONS = {
     tableau: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    admin: '<path d="M12 3l8 4v5c0 5-3.4 8.5-8 9-4.6-.5-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',
     agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     clients: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
     documents: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
@@ -403,32 +409,36 @@
   }
   function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
   function paintTheme() { var b = document.getElementById("themeBtn"); if (b) b.textContent = isDark() ? "Thème clair" : "Thème sombre"; }
+  function pagesNav() { return S.isAdmin ? PAGES.concat([["admin", "Administration"]]) : PAGES; }
   function nav() {
     var counts = {
       agenda: S.D.rdv.filter(function (r) { return r.statut === "demande"; }).length,
       documents: S.D.documents.filter(function (d) { return d.statut === "accepte"; }).length,
       atelier: S.D.travaux.filter(function (t) { return !t.termine; }).length,
-      rappels: rappelsDus().filter(function (x) { return !x.recent; }).length
+      rappels: S.g ? rappelsDus().filter(function (x) { return !x.recent; }).length : 0
     };
-    document.getElementById("nav").innerHTML = PAGES.map(function (p) {
+    document.getElementById("nav").innerHTML = pagesNav().map(function (p) {
       var cur = S.route === p[0] || (S.route === "editeur" && p[0] === "documents") ? ' aria-current="page"' : "";
       var n = counts[p[0]] ? '<span class="badge-count">' + counts[p[0]] + "</span>" : "";
       return '<a href="#' + p[0] + '"' + cur + (p[0] === "reglages" ? ' class="nav-desk"' : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[p[0]] + "</svg><span>" + p[1] + "</span>" + n + "</a>";
     }).join("");
-    document.getElementById("brand").innerHTML = '<img src="' + esc(S.g.logo || "../assets/logo/motavia-symbole-rouge.svg") + '" alt=""><div style="min-width:0"><b>' + esc(S.g.nom) + '</b><div class="sub">avec Motavia</div></div>';
+    if (S.g) document.getElementById("brand").innerHTML = '<img src="' + esc(S.g.logo || "../assets/logo/motavia-symbole-rouge.svg") + '" alt=""><div style="min-width:0"><b>' + esc(S.g.nom) + '</b><div class="sub">avec Motavia</div></div>';
   }
   function render() {
-    if (!S.g) return;
-    var r = V[S.route] ? S.route : "tableau"; S.route = r;
+    if (!S.g) { if (!S.isAdmin) return; S.route = "admin"; }
+    var r = V[S.route] ? S.route : "tableau"; if (!S.g && r !== "admin") r = "admin";
+    S.route = r;
     nav();
     document.getElementById("view").innerHTML = V[r]();
     if (V[r].after) V[r].after();
-    document.title = PAGES.concat([["editeur", "Devis et factures"]]).filter(function (p) { return p[0] === r; })[0][1] + " · " + S.g.nom;
+    if (r === "admin") admCharger();
+    var pg = pagesNav().concat([["editeur", "Devis et factures"]]).filter(function (p) { return p[0] === r; })[0];
+    document.title = (pg ? pg[1] : "Motavia") + (S.g ? " · " + S.g.nom : "");
   }
   function go(r) { if (location.hash.slice(1) === r) render(); else location.hash = r; }
   window.addEventListener("hashchange", function () {
     var r = location.hash.slice(1) || "tableau";
-    if (!V[r]) return;
+    if (!V[r] || (!S.g && r !== "admin")) return;
     if (S.route === "editeur" && r !== "editeur" && S.edit) S.edit = null;
     S.route = r; render(); window.scrollTo(0, 0);
   });
@@ -697,6 +707,7 @@
       ].map(function (f) { return fieldHTML(f, g); }).join("") + '</div><div><div class="lbl">Aperçu</div><div class="mail-prev" id="mailPrev"><b>' + esc(M.remplir(g.rappel_sujet, ex)) + "</b>\n\n" + esc(M.remplir(g.rappel_texte, ex)) + '</div></div><div class="row end"><button class="btn primary" type="submit">Enregistrer</button></div></form>';
     } else {
       body = '<div class="stack"><section class="card stack"><h2>Compte</h2><p style="margin:0">Connecté avec <b>' + esc(S.user.email) + "</b>" + (db.mode === "local" ? " (mode démo local)" : "") + '</p><div class="row">' + (db.mode !== "local" ? '<button class="btn" data-a="mdp" type="button">Changer le mot de passe</button>' : "") + '<button class="btn" data-a="logout" type="button">Se déconnecter</button></div></section>' +
+        (db.mode !== "local" ? supportHTML() : "") +
         '<section class="card stack"><h2>Vos données</h2><p class="muted" style="margin:0">Vos données vous appartiennent. Exportez-les à tout moment, par exemple à la fin de l\'essai.</p><div class="row"><button class="btn" data-a="export-json" type="button">Tout exporter (JSON)</button><button class="btn" data-a="export-csv" type="button">Clients et motos (Excel / CSV)</button></div></section>' +
         (db.mode === "local" ? '<section class="card stack"><h2>Mode démo local</h2><p class="muted" style="margin:0">Les données sont enregistrées dans ce navigateur uniquement. Idéal pour une présentation.</p><div class="row"><button class="btn" data-a="seed" type="button">Ajouter des données d\'exemple</button><button class="btn danger" data-a="wipe" type="button">Tout effacer</button></div></section>' : "") + "</div>";
     }
@@ -704,6 +715,7 @@
       '<div class="tabs" role="tablist">' + TABS.map(function (x) { return '<button type="button" role="tab" data-a="reg-tab" data-tab="' + x[0] + '" aria-selected="' + (t === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" + body;
   };
   V.reglages.after = function () {
+    supportInit();
     var f = document.getElementById("regForm");
     if (f) {
       f.addEventListener("submit", function (e) {
@@ -760,7 +772,7 @@
 
   /* ================= Actions (clics) ================= */
   document.addEventListener("click", function (ev) {
-    var el = ev.target.closest("[data-a]"); if (!el || !S.g || el.closest("dialog")) return;
+    var el = ev.target.closest("[data-a]"); if (!el || el.closest("dialog")) return;
     if (el.tagName === "SELECT" || (el.tagName === "INPUT" && el.type !== "checkbox")) return;
     var a = el.getAttribute("data-a"), id = el.getAttribute("data-id");
     var H = ACTIONS[a]; if (!H) return;
@@ -1013,18 +1025,195 @@
   }
   async function demarrer() {
     root.innerHTML = '<div class="loading">Chargement de votre garage…</div>';
+    S.isAdmin = false;
+    if (db.mode !== "local") { try { S.isAdmin = !!(await db.rpc("est_admin")); } catch (e) { S.isAdmin = false; } }
     await loadAll();
-    if (!S.g) return onboarding();
+    if (!S.g) {
+      if (!S.isAdmin) return onboarding();
+      shell(); S.route = "admin"; render(); return;
+    }
     shell(); S.route = location.hash.slice(1) || "tableau"; if (!V[S.route] || S.route === "editeur") S.route = "tableau";
     render();
   }
   async function rafraichir() {
-    if (!S.g || S.route === "editeur" || document.querySelector("dialog[open]") || document.hidden) return;
+    if ((!S.g && !S.isAdmin) || S.route === "editeur" || document.querySelector("dialog[open]") || document.hidden) return;
     var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
-    try { await loadAll(); render(); } catch (e) {}
+    try { await loadAll(); if (S.route === "admin") ADM.fresh = false; render(); } catch (e) {}
   }
   setInterval(rafraichir, 60000);
   window.addEventListener("focus", rafraichir);
+
+  /* ================= Espace administrateur (créateur du site) ================= */
+  var ADM = { stats: null, taches: [], tickets: [], fresh: false, busy: false, erreur: "", ticket: null, filtre: "ouvert", tacheFiltre: "tout" };
+  var STAT_TACHE = { a_faire: "À faire", en_cours: "En cours", fait: "Fait" };
+  var STAT_TICKET = { ouvert: "Ouvert", en_cours: "En cours", resolu: "Résolu" };
+  var PRIO_T = { haute: "Haute", normale: "Normale", basse: "Basse" };
+  var PRIO_RANG = { haute: 0, normale: 1, basse: 2 };
+  var CATS_T = ["Produit", "Technique", "Juridique", "Marketing", "Commercial"];
+  var SUIV_TACHE = { a_faire: "en_cours", en_cours: "fait", fait: "a_faire" };
+
+  function admCharger() {
+    if (ADM.fresh || ADM.busy) return;
+    ADM.busy = true;
+    Promise.all([db.rpc("admin_stats"), db.list("taches", {}), db.list("tickets", {})]).then(function (r) {
+      ADM.stats = r[0]; ADM.taches = r[1]; ADM.tickets = r[2]; ADM.fresh = true; ADM.erreur = "";
+    }, function (e) { ADM.erreur = e.message || String(e); }).then(function () {
+      ADM.busy = false; if (S.route === "admin") render();
+    });
+  }
+  function admRafraichir() { ADM.fresh = false; render(); }
+  function admKpi(label, val, sub, tone) {
+    return '<div class="adm-kpi ' + (tone || "") + '"><span class="adm-kpi-l">' + esc(label) + '</span><b class="adm-kpi-v">' + esc(String(val)) + '</b><span class="adm-kpi-s">' + esc(sub || "") + "</span></div>";
+  }
+  function admGraphe(serie) {
+    var max = 1; serie.forEach(function (x) { if (x.documents > max) max = x.documents; });
+    var W = 640, H = 180, n = serie.length, step = W / n, bw = step * 0.56, out = "";
+    serie.forEach(function (x, i) {
+      var h = x.documents ? Math.max(6, Math.round((x.documents / max) * 130)) : 3, xx = i * step + (step - bw) / 2;
+      out += '<rect x="' + xx.toFixed(1) + '" y="' + (150 - h) + '" width="' + bw.toFixed(1) + '" height="' + h + '" rx="5" class="adm-bar"><title>' + esc(M.dateFr(x.jour)) + " : " + x.documents + " document(s)</title></rect>";
+      if (i % 2 === 0 || i === n - 1) out += '<text x="' + (xx + bw / 2).toFixed(1) + '" y="172" class="adm-ax">' + esc(x.jour.slice(8)) + "</text>";
+    });
+    return '<svg viewBox="0 0 ' + W + " " + H + '" class="adm-chart" role="img" aria-label="Documents créés sur 14 jours"><line x1="0" x2="' + W + '" y1="150" y2="150" class="adm-base"/>' + out + "</svg>";
+  }
+  function admNomGarage(id, garages) { var g = garages.filter(function (x) { return x.id === id; })[0]; return g ? g.nom : "Garage supprimé"; }
+  function admTachesFiltrees() {
+    var f = ADM.tacheFiltre;
+    return ADM.taches.filter(function (t) { return f === "tout" || t.statut === f; }).sort(function (a, b) {
+      return (a.statut === "fait") - (b.statut === "fait") || PRIO_RANG[a.priorite] - PRIO_RANG[b.priorite] || String(a.echeance || "9999").localeCompare(String(b.echeance || "9999"));
+    });
+  }
+  function admTicketsFiltres() {
+    var f = ADM.filtre;
+    return ADM.tickets.filter(function (t) { return f === "tous" || t.statut === f; }).sort(function (a, b) { return String(b.cree_le).localeCompare(String(a.cree_le)); });
+  }
+  function admSegment(list, actif, action, labels) {
+    return '<div class="adm-seg" role="group">' + list.map(function (k) {
+      return '<button type="button" data-a="' + action + '" data-v="' + k + '" aria-pressed="' + (actif === k) + '">' + esc(labels[k] || k) + "</button>";
+    }).join("") + "</div>";
+  }
+  function admTicketDetail(garages) {
+    var t = ADM.tickets.filter(function (x) { return x.id === ADM.ticket; })[0];
+    if (!t) return "";
+    return '<div class="adm-detail"><div class="adm-card-h"><div><span class="adm-eyebrow">' + esc(admNomGarage(t.garage_id, garages)) + '</span><h3>' + esc(t.sujet) + '</h3></div><button class="btn ghost sm" type="button" data-a="adm-ticket-fermer" aria-label="Fermer">✕</button></div>' +
+      (t.message ? '<p class="adm-msg">' + esc(t.message) + "</p>" : '<p class="muted small">Aucun détail fourni.</p>') +
+      '<div class="adm-fields"><label for="tkRep">Réponse</label><textarea id="tkRep" rows="4" maxlength="3000" placeholder="Votre réponse au garage ou au motard">' + esc(t.reponse || "") + '</textarea>' +
+      '<label for="tkStat">Statut</label><select id="tkStat">' + Object.keys(STAT_TICKET).map(function (k) { return '<option value="' + k + '"' + (k === t.statut ? " selected" : "") + ">" + STAT_TICKET[k] + "</option>"; }).join("") + '</select></div>' +
+      '<div class="row end"><button class="btn primary" type="button" data-a="adm-ticket-save" data-id="' + t.id + '">Enregistrer</button></div></div>';
+  }
+
+  V.admin = function () {
+    if (ADM.erreur) return head("Administration", "", "") + '<div class="card"><p style="margin:0">Impossible de charger le tableau de bord : ' + esc(ADM.erreur) + '</p><div class="row" style="margin-top:12px"><button class="btn" data-a="adm-refresh" type="button">Réessayer</button></div></div>';
+    var s = ADM.stats;
+    if (!s) return '<div class="loading">Chargement du tableau de bord…</div>';
+    var garages = s.garages_liste || [];
+    var pct = s.taches_total ? Math.round(100 * s.taches_faites / s.taches_total) : 0;
+    var ouverts = ADM.tickets.filter(function (t) { return t.statut !== "resolu"; }).length;
+    var banniere = S.g ? '<div class="adm-banner"><span>Vous consultez le garage <b>' + esc(S.g.nom) + "</b> en tant qu'administrateur.</span><button class=\"btn sm\" type=\"button\" data-a=\"adm-quitter\">Revenir à l'administration</button></div>" : "";
+    var kpis = '<div class="adm-kpis">' +
+      admKpi("Comptes", s.comptes, s.comptes_confirmes + " confirmés · " + s.connexions_7j + " connectés sur 7 j") +
+      admKpi("Garages", s.garages, s.garages_actifs_30j + " actifs sur 30 j") +
+      admKpi("Clients suivis", s.clients, s.motos + " motos enregistrées") +
+      admKpi("Devis sur 30 j", s.devis_30j, s.factures_30j + " factures émises") +
+      admKpi("Rendez-vous à venir", s.rdv_a_venir, "Tous garages confondus") +
+      admKpi("Tickets ouverts", ouverts, ADM.tickets.length + " au total", ouverts ? "warn" : "") +
+      admKpi("Avancement du site", pct + " %", s.taches_faites + " tâches sur " + s.taches_total, "accent") + "</div>";
+    var taches = admTachesFiltrees();
+    var listeTaches = taches.length ? taches.map(function (t) {
+      return '<div class="adm-row' + (t.statut === "fait" ? " done" : "") + '"><button class="adm-check" type="button" data-a="adm-tache-statut" data-id="' + t.id + '" aria-label="Passer la tâche au statut suivant">' + (t.statut === "fait" ? "✓" : t.statut === "en_cours" ? "…" : "") + '</button><div class="grow"><div class="t">' + esc(t.titre) + '</div><div class="small muted">' + esc(t.categorie || "") + (t.echeance ? " · échéance " + esc(M.dateFr(t.echeance)) : "") + (t.details ? " · " + esc(t.details) : "") + "</div></div>" +
+        '<span class="adm-prio p-' + esc(t.priorite) + '">' + PRIO_T[t.priorite] + '</span><span class="chip ' + (t.statut === "fait" ? "ok" : t.statut === "en_cours" ? "info" : "") + '">' + STAT_TACHE[t.statut] + '</span><button class="btn ghost sm" type="button" data-a="adm-tache-del" data-id="' + t.id + '" aria-label="Supprimer la tâche">✕</button></div>';
+    }).join("") : '<p class="muted small" style="margin:8px 0 0">Aucune tâche dans cette vue.</p>';
+    var tickets = admTicketsFiltres();
+    var listeTickets = tickets.length ? tickets.map(function (t) {
+      return '<button type="button" class="adm-ticket' + (ADM.ticket === t.id ? " cur" : "") + '" data-a="adm-ticket-ouvrir" data-id="' + t.id + '"><span class="grow"><span class="t">' + esc(t.sujet) + '</span><span class="small muted">' + esc(admNomGarage(t.garage_id, garages)) + " · " + esc(M.dateFr(String(t.cree_le).slice(0, 10))) + '</span></span><span class="chip ' + (t.statut === "resolu" ? "ok" : t.statut === "en_cours" ? "info" : "warn") + '">' + STAT_TICKET[t.statut] + "</span>" + (t.origine === "motard" ? '<span class="chip">Motard</span>' : "") + "</button>";
+    }).join("") : '<p class="muted small" style="margin:8px 0 0">Aucun ticket dans cette vue.</p>';
+    var lignesGarages = garages.length ? garages.map(function (g) {
+      return '<tr><td><b>' + esc(g.nom) + '</b><div class="small muted">' + esc(g.ville || "") + '</div></td><td class="num">' + g.clients + '</td><td class="num">' + g.documents + '</td><td class="small muted">' + esc(M.dateFr(String(g.cree_le).slice(0, 10))) + '</td><td class="r"><button class="btn sm" type="button" data-a="adm-ouvrir" data-id="' + g.id + '">Ouvrir</button></td></tr>';
+    }).join("") : '<tr><td colspan="5" class="muted">Aucun garage pour le moment.</td></tr>';
+    return head("Administration", "Vue d'ensemble de Motavia : comptes, garages, activité et chantier du site.", '<button class="btn" type="button" data-a="adm-refresh">Actualiser</button>') +
+      banniere + kpis +
+      '<div class="adm-grid"><section class="card adm-card"><div class="adm-card-h"><div><h2>Activité</h2><p class="muted small" style="margin:2px 0 0">Documents créés sur les 14 derniers jours</p></div></div>' + admGraphe(s.activite_14j) + "</section>" +
+      '<section class="card adm-card"><div class="adm-card-h"><div><h2>Chantier du site</h2><p class="muted small" style="margin:2px 0 0">' + s.taches_faites + " terminée(s) sur " + s.taches_total + '</p></div><b class="adm-pct">' + pct + ' %</b></div><div class="adm-bar-prog"><span style="width:' + pct + '%"></span></div>' +
+        '<form class="adm-form" id="tacheForm"><input id="tTitre" required maxlength="160" placeholder="Nouvelle tâche" aria-label="Titre de la tâche"><select id="tCat" aria-label="Catégorie">' + CATS_T.map(function (c) { return "<option>" + c + "</option>"; }).join("") + '</select><select id="tPrio" aria-label="Priorité"><option value="haute">Haute</option><option value="normale" selected>Normale</option><option value="basse">Basse</option></select><input type="date" id="tEch" aria-label="Échéance"><button class="btn primary" type="submit">Ajouter</button></form>' +
+        admSegment(["tout", "a_faire", "en_cours", "fait"], ADM.tacheFiltre, "adm-tache-filtre", { tout: "Toutes", a_faire: "À faire", en_cours: "En cours", fait: "Faites" }) +
+        '<div class="adm-list">' + listeTaches + "</div></section>" +
+      '<section class="card adm-card adm-wide"><div class="adm-card-h"><div><h2>Tickets</h2><p class="muted small" style="margin:2px 0 0">Demandes des garages et signalements des motards</p></div></div>' +
+        admSegment(["ouvert", "en_cours", "resolu", "tous"], ADM.filtre, "adm-ticket-filtre", { ouvert: "Ouverts", en_cours: "En cours", resolu: "Résolus", tous: "Tous" }) +
+        '<div class="adm-split"><div class="adm-list">' + listeTickets + "</div>" + (ADM.ticket ? admTicketDetail(garages) : '<div class="adm-empty muted small">Sélectionnez un ticket pour le lire et y répondre.</div>') + "</div></section>" +
+      '<section class="card adm-card adm-wide"><div class="adm-card-h"><div><h2>Garages</h2><p class="muted small" style="margin:2px 0 0">' + garages.length + ' garage(s) inscrit(s). Ouvrir un garage permet de le consulter et de le modifier.</p></div></div>' +
+        '<div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Garage</th><th class="num">Clients</th><th class="num">Documents</th><th>Créé le</th><th class="r"></th></tr></thead><tbody>' + lignesGarages + "</tbody></table></div></section></div>";
+  };
+  V.admin.after = function () {
+    var f = document.getElementById("tacheForm");
+    if (f) f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var titre = document.getElementById("tTitre").value.trim(); if (!titre) return;
+      act(async function () {
+        await db.insert("taches", { titre: titre, categorie: document.getElementById("tCat").value, priorite: document.getElementById("tPrio").value, echeance: document.getElementById("tEch").value || null, statut: "a_faire" });
+        toast("Tâche ajoutée."); admRafraichir();
+      });
+    });
+  };
+
+  /* Actions de l'espace administrateur */
+  Object.assign(ACTIONS, {
+    "adm-refresh": function () { admRafraichir(); },
+    "adm-ouvrir": async function (id) {
+      try { localStorage.setItem("motavia-admin-garage", id); } catch (e) {}
+      await loadAll(); S.route = "tableau"; location.hash = "tableau"; render(); toast("Garage ouvert : " + (S.g ? S.g.nom : ""));
+    },
+    "adm-quitter": async function () {
+      try { localStorage.removeItem("motavia-admin-garage"); } catch (e) {}
+      await loadAll(); S.route = "admin"; location.hash = "admin"; render();
+    },
+    "adm-tache-filtre": function (v) { ADM.tacheFiltre = v; render(); },
+    "adm-ticket-filtre": function (v) { ADM.filtre = v; render(); },
+    "adm-tache-statut": async function (id) {
+      var t = ADM.taches.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+      var suiv = SUIV_TACHE[t.statut];
+      await db.update("taches", id, { statut: suiv, termine_le: suiv === "fait" ? new Date().toISOString() : null });
+      admRafraichir();
+    },
+    "adm-tache-del": async function (id) {
+      if (!(await confirmer("Supprimer la tâche ?", "Cette tâche disparaîtra de la liste.", "Supprimer", true))) return;
+      await db.remove("taches", id); admRafraichir();
+    },
+    "adm-ticket-ouvrir": function (id) { ADM.ticket = id; render(); },
+    "adm-ticket-fermer": function () { ADM.ticket = null; render(); },
+    "adm-ticket-save": async function (id) {
+      var rep = document.getElementById("tkRep").value.trim(), st = document.getElementById("tkStat").value;
+      await db.update("tickets", id, { reponse: rep || null, statut: st, maj_le: new Date().toISOString() });
+      toast("Ticket mis à jour."); ADM.ticket = null; admRafraichir();
+    }
+  });
+
+  /* Support côté garage : ouvrir un ticket depuis Réglages > Compte */
+  function supportHTML() {
+    return '<section class="card stack" id="support"><div class="adm-card-h"><div><h2>Support Motavia</h2><p class="muted small" style="margin:2px 0 0">Un souci ou une question ? Écrivez-nous ici.</p></div></div>' +
+      '<form class="stack" id="ticketForm"><div><label for="tkSujet">Sujet</label><input id="tkSujet" required maxlength="160" placeholder="Ex. Je n\'arrive pas à envoyer un devis"></div><div><label for="tkMsg">Détails</label><textarea id="tkMsg" rows="3" maxlength="2000"></textarea></div><div class="row end"><button class="btn primary" type="submit">Envoyer</button></div></form>' +
+      '<div id="tkMesTickets" class="adm-list"></div></section>';
+  }
+  async function supportInit() {
+    var f = document.getElementById("ticketForm"); if (!f || !S.g) return;
+    var gid = S.g.id;
+    async function liste() {
+      var box = document.getElementById("tkMesTickets"); if (!box) return;
+      var rows = await db.list("tickets", { garage_id: gid });
+      rows.sort(function (a, b) { return String(b.cree_le || b.created_at).localeCompare(String(a.cree_le || a.created_at)); });
+      box.innerHTML = rows.length ? rows.map(function (t) {
+        return '<div class="item"><div class="grow"><div class="t">' + esc(t.sujet) + '</div>' + (t.reponse ? '<div class="small" style="margin-top:4px"><b>Réponse Motavia :</b> ' + esc(t.reponse) + "</div>" : "") + '</div><span class="chip ' + (t.statut === "resolu" ? "ok" : t.statut === "en_cours" ? "info" : "warn") + '">' + STAT_TICKET[t.statut] + "</span></div>";
+      }).join("") : '<p class="muted small" style="margin:0">Aucun ticket envoyé pour le moment.</p>';
+    }
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var sujet = document.getElementById("tkSujet").value.trim(), msg = document.getElementById("tkMsg").value.trim();
+      if (!sujet) return;
+      act(async function () {
+        await db.insert("tickets", { garage_id: gid, sujet: sujet, message: msg || null, origine: "garage", statut: "ouvert" });
+        f.reset(); toast("Ticket envoyé. Nous revenons vers vous rapidement."); liste();
+      });
+    });
+    liste();
+  }
 
   db.auth.onChange(function (ev) {
     if (ev === "PASSWORD_RECOVERY") setTimeout(function () { ACTIONS.mdp(); }, 300);
