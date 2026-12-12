@@ -409,7 +409,10 @@
   }
   function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
   function paintTheme() { var b = document.getElementById("themeBtn"); if (b) b.textContent = isDark() ? "Thème clair" : "Thème sombre"; }
-  function pagesNav() { return S.isAdmin ? PAGES.concat([["admin", "Administration"]]) : PAGES; }
+  function pagesNav() {
+    if (!S.g) return S.isAdmin ? [["admin", "Administration"]] : PAGES;
+    return S.isAdmin ? PAGES.concat([["admin", "Administration"]]) : PAGES;
+  }
   function nav() {
     var counts = {
       agenda: S.D.rdv.filter(function (r) { return r.statut === "demande"; }).length,
