@@ -5,17 +5,17 @@
 <meta name="theme-color" content="#141312">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 <script>try { var t = localStorage.getItem("motavia-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
 </head><body>
 <div id="root"><div class="loading">Chargement de Motavia…</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <script>
 (function () {
   var c = window.MOTAVIA_CONFIG || {}, list = [];
   if (c.SUPABASE_URL && c.SUPABASE_ANON_KEY) list.push("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
-  list.push("db.js?v=1", "shared.js?v=1", "app.js?v=1");
+  list.push("db.js?v=2", "shared.js?v=2", "app.js?v=2");
   (function next() {
     var src = list.shift(); if (!src) return;
     var s = document.createElement("script"); s.src = src; s.onload = next;
