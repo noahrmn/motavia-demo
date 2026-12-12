@@ -1,9 +1,8 @@
 /* Motavia · configuration de la version pilote.
-   Collez ici les deux valeurs de votre projet Supabase (Project Settings > API).
-   La clé « anon public » est faite pour être publique : la sécurité est assurée par la base (règles RLS).
-   Tant que ces deux valeurs sont vides, l'application tourne en « mode démo local » :
-   tout fonctionne, mais les données restent dans le navigateur de l'appareil utilisé. */
+   Projet Supabase « motavia-pilote » (Paris). La clé publishable est faite pour être dans le navigateur :
+   la sécurité est assurée par la base (règles RLS), jamais par cette clé.
+   Ne jamais mettre ici de clé « secret » ou « service_role ». */
 window.MOTAVIA_CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: ""
+  SUPABASE_URL: "https://foltdhretnedjeuiaveg.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_cnVGxgYa_kgLSEuKLrF8mw_QgtXk19o"
 };

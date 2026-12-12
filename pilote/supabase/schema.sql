@@ -376,3 +376,15 @@ grant execute on function public.motard_repondre_devis(uuid, uuid, boolean) to a
 grant execute on function public.motard_demander_rdv(uuid, uuid, date, text) to anon, authenticated;
 grant execute on function public.motard_maj_km(uuid, uuid, int) to anon, authenticated;
 grant execute on function public.motard_ajouter_entretien(uuid, uuid, date, int, text, numeric) to anon, authenticated;
+
+-- ============================================================
+-- Droits d'accès à l'API (rôles Supabase)
+-- Le connecté (garage) accède aux tables, protégées par RLS ci-dessus.
+-- L'anonyme n'a aucun accès direct aux tables : seules les fonctions motard ci-dessus sont ouvertes.
+-- ============================================================
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke all on all tables in schema public from anon;
+revoke all on public.compteurs from authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public revoke all on tables from anon;
