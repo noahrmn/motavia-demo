@@ -977,7 +977,7 @@
 
   /* ================= Connexion ================= */
   function authView(mode, msg) {
-    mode = mode || "login";
+    mode = mode || (/mode=inscription/.test(location.search) ? "signup" : "login");
     var local = db.mode === "local";
     root.innerHTML = '<div class="auth"><form class="card stack" id="authForm" novalidate><div class="auth-logo"><img src="../assets/logo/motavia-symbole-rouge.svg" width="38" height="38" alt=""><div><h1 style="font-size:1.3rem">Motavia</h1><div class="small muted">Espace garage</div></div></div>' +
       (local ? '<div class="mode-local"><b>Mode démo local.</b> Aucune base en ligne n\'est configurée : les données restent sur cet appareil. Entrez n\'importe quel e-mail.</div>' : "") +
@@ -985,8 +985,9 @@
       '<div><label for="aEmail">E-mail</label><input id="aEmail" type="email" autocomplete="email" required></div>' +
       (mode !== "reset" && !local ? '<div><label for="aPw">Mot de passe</label><input id="aPw" type="password" autocomplete="' + (mode === "signup" ? "new-password" : "current-password") + '" required>' + (mode === "signup" ? '<div class="hint">8 caractères minimum.</div>' : "") + "</div>" : "") +
       '<div class="merr" id="aErr"' + (msg ? "" : " hidden") + ' style="color:var(--danger);font-weight:600">' + esc(msg || "") + "</div>" +
-      '<button class="btn primary" type="submit" style="justify-content:center">' + (mode === "login" ? "Se connecter" : mode === "signup" ? "Créer le compte" : "Envoyer le lien") + "</button>" +
-      (mode === "login" && !local ? '<button class="linkbtn small" type="button" data-m="reset">Mot de passe oublié ?</button>' : mode === "reset" ? '<button class="linkbtn small" type="button" data-m="login">Retour à la connexion</button>' : "") + "</form></div>";
+      (mode === "signup" && !local ? '<label class="check"><input type="checkbox" id="aCgu"><span>J\'accepte les <a href="conditions.html" target="_blank" rel="noopener">conditions de la version pilote</a> et le traitement de mes données pour l\'utiliser.</span></label>' : "") +
+      '<button class="btn primary" type="submit" style="justify-content:center">' + (mode === "login" ? "Se connecter" : mode === "signup" ? "Créer mon espace" : "Envoyer le lien") + "</button>" +
+      (mode === "login" && !local ? '<button class="linkbtn small" type="button" data-m="reset">Mot de passe oublié ?</button>' : mode === "reset" ? '<button class="linkbtn small" type="button" data-m="login">Retour à la connexion</button>' : "") + "</form><p class=\"small center\" style=\"margin-top:14px\"><a href=\"../\">← Retour au site Motavia</a></p></div>";
     var f = document.getElementById("authForm"), errB = document.getElementById("aErr");
     f.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { authView(b.getAttribute("data-m")); }; });
     f.onsubmit = async function (e) {
@@ -997,6 +998,7 @@
         if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Entrez une adresse e-mail valide.");
         if (mode === "reset") { await db.auth.reset(email); errB.style.color = "var(--ok)"; errB.textContent = "Si un compte existe, un e-mail vient d'être envoyé."; errB.hidden = false; btn.disabled = false; return; }
         if (!local && mode === "signup" && pw.length < 8) throw new Error("Le mot de passe doit faire au moins 8 caractères.");
+        if (!local && mode === "signup" && !document.getElementById("aCgu").checked) throw new Error("Acceptez les conditions pour créer votre espace.");
         if (mode === "signup") {
           var r = await db.auth.signUp(email, pw);
           if (r.confirm) { errB.style.color = "var(--ok)"; errB.textContent = "Compte créé. Ouvrez l'e-mail de confirmation reçu, puis connectez-vous."; errB.hidden = false; btn.disabled = false; return; }
